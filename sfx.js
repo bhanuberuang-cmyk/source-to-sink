@@ -15,9 +15,38 @@
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return ctx;
   }
-  // iOS/Android: audio baru boleh bunyi setelah sentuhan pertama
-  const unlock = () => { const c = ensure(); if (c && c.state === 'suspended') c.resume().catch(() => {}); };
-  ['pointerdown', 'touchstart', 'keydown'].forEach(t => root.addEventListener(t, unlock, { capture: true, passive: true }));
+  // iPhone: tombol silent membisukan audio web. Minta sesi "playback" supaya tetap bunyi seperti video.
+  const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let silentEl = null;
+  function iosPlayback() {
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch (e) {}
+    if (!IOS || muted) return;
+    // iOS lama: putar audio HTML senyap (berulang) agar kategori audio menjadi playback
+    if (!silentEl) {
+      const n = 800, buf = new ArrayBuffer(44 + n), v = new DataView(buf), w = (o, t) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+      v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+      for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+      silentEl = document.createElement('audio');
+      silentEl.setAttribute('x-webkit-airplay', 'deny'); silentEl.preload = 'auto'; silentEl.loop = true;
+      silentEl.src = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+    const pr = silentEl.play(); if (pr) pr.catch(() => {});
+  }
+  // Audio baru boleh bunyi setelah sentuhan. iOS hanya menghitung touchend/click, Chrome Android pointerup/click.
+  function unlock() {
+    const c = ensure(); if (!c) return;
+    iosPlayback();
+    if (c.state !== 'running') c.resume().catch(() => {});
+    // "pemanasan": buffer senyap 1 sampel, wajib di iOS lama agar konteks benar-benar terbuka
+    try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) {}
+  }
+  ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'click', 'keydown'].forEach(t => root.addEventListener(t, unlock, { capture: true, passive: true }));
+  // kembali dari aplikasi lain / layar terkunci: iOS menangguhkan audio
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (silentEl) silentEl.pause(); }
+    else if (ctx) { if (ctx.state !== 'running') ctx.resume().catch(() => {}); if (silentEl && !muted) silentEl.play().catch(() => {}); }
+  });
 
   // nada sederhana: frekuensi (bisa meluncur), bentuk gelombang, waktu mulai, durasi, volume
   function tone(f, o) {
@@ -76,13 +105,16 @@
 
   function play(name) {
     if (muted || !SOUNDS[name]) return;
-    if (!ensure() || ctx.state !== 'running') return;
-    try { SOUNDS[name](); } catch (e) {}
+    if (!ensure()) return;
+    const go = () => { try { SOUNDS[name](); } catch (e) {} };
+    if (ctx.state === 'running') go();
+    else ctx.resume().then(() => { if (ctx.state === 'running') go(); }).catch(() => {});
   }
   function setMuted(m) {
     muted = !!m;
     try { localStorage.setItem('s2s-mute', muted ? '1' : '0'); } catch (e) {}
-    if (!muted) { ensure(); play('tap'); }
+    if (muted) { if (silentEl) silentEl.pause(); }
+    else { unlock(); play('turn'); }
   }
-  root.SFX = { play, setMuted, isMuted: () => muted };
+  root.SFX = { play, setMuted, isMuted: () => muted, state: () => (ctx ? ctx.state : 'belum') };
 })(typeof window !== 'undefined' ? window : globalThis);
