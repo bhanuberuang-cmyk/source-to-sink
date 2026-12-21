@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rulebook Source-to-Sink</title>
+<meta name="description" content="Panduan lengkap permainan kartu edukatif Source-to-Sink: jalur masuk dan penyebaran polutan laut. 3–5 pemain, 15–25 menit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --sea:#0e6e8c; --deep:#073b4c; --sand:#f6e7c8; --coral:#ff6b57; --ink:#10262e; --paper:#fffdf7; --good:#1f9d6b; --bad:#d64535; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; font: 17px/1.6 "Nunito", system-ui, sans-serif; color: var(--ink); background: var(--paper); overflow-x: clip; }
+h1, h2, h3 { font-family: "Baloo 2", "Nunito", sans-serif; line-height: 1.1; }
+header { background: var(--sea); color: #fff; padding: 28px 18px 22px; }
+header .w { max-width: 860px; margin: 0 auto; }
+header h1 { font-size: clamp(36px, 9vw, 52px); margin: 0 0 6px; }
+header p { margin: 0; max-width: 62ch; font-size: 17px; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.facts span { background: var(--sand); color: var(--deep); border-radius: 99px; padding: 4px 12px; font-weight: 800; font-size: 14px; }
+nav { position: sticky; top: 0; background: var(--deep); z-index: 5; }
+nav .scroll { display: flex; gap: 4px; overflow-x: auto; max-width: 860px; margin: 0 auto; padding: 6px 10px; }
+nav a { flex: none; color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; padding: 8px 10px; border-radius: 8px; }
+nav a:hover { background: rgba(255,255,255,.12); }
+main { max-width: 860px; margin: 0 auto; padding: 8px 18px 48px; }
+section { padding-top: 18px; scroll-margin-top: 56px; }
+h2 { font-size: 30px; margin: 18px 0 8px; color: var(--deep); }
+h3 { font-size: 21px; margin: 18px 0 6px; }
+p, li { max-width: 68ch; }
+.box { background: #eaf6f8; border-left: 6px solid var(--sea); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+.box.warn { background: #fff3e6; border-color: #e08a00; }
+.box.key { background: var(--sand); border-color: var(--coral); }
+.steps { counter-reset: s; list-style: none; padding: 0; display: grid; gap: 10px; }
+.steps > li { counter-increment: s; background: #fff; border: 2px solid #d6ebef; border-radius: 14px; padding: 12px 14px 12px 58px; position: relative; }
+.steps > li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 34px; height: 34px; border-radius: 50%; background: var(--coral); color: #fff; font: 800 20px/34px "Baloo 2", sans-serif; text-align: center; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 14px; background: #fff; }
+th, td { border-bottom: 1px solid #d6e5e8; padding: 8px 8px; text-align: left; vertical-align: top; }
+th { background: var(--deep); color: #fff; font-weight: 800; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.dot { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.scroll { overflow-x: auto; }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 800; }
+.flow b { background: #fff; border: 2px solid var(--sea); border-radius: 10px; padding: 4px 10px; }
+.flow i { font-style: normal; color: var(--sea); }
+.cta { display: inline-block; background: var(--coral); color: #fff; text-decoration: none; font-weight: 800; padding: 10px 18px; border-radius: 12px; margin-top: 6px; }
+.small { font-size: 14px; opacity: .85; }
+footer { border-top: 1px solid #d6e5e8; padding: 18px; text-align: center; font-size: 14px; color: #4a5d63; }
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  table { font-size: 13.5px; }
+  .stack thead { display: none; } .stack tr { display: grid; padding-block: 8px; border-bottom: 1px solid #d6e5e8; }
+  .stack td { display: flow-root; border: 0; padding: 2px 0 2px 7.5em; }
+  .stack td::before { content: attr(data-l); float: left; width: 7em; margin-left: -7.5em; font-weight: 800; color: var(--deep); }
+}
+@media print { nav, .cta { display: none; } header { padding: 14px 18px; } section { break-inside: auto; } h2 { break-after: avoid; } table, .box, .steps > li { break-inside: avoid; } body { font-size: 13px; } }
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="w">
+  <h1>Source-to-Sink</h1>
+  <p>Panduan permainan kartu edukatif tentang <b>jalur masuk dan penyebaran polutan laut</b>: dari sumbernya di darat, laut, dan udara, lewat jalur penyebaran oseanografi, sampai dampaknya bagi ekosistem, dan cara mencegahnya.</p>
+  <div class="facts"><span>3–5 pemain</span><span>Usia 15+</span><span>15–25 menit</span><span>32 kartu</span><span>Semi-kooperatif</span></div>
+</div></header>
+<nav><div class="scroll">
+  <a href="#tujuan">Tujuan</a><a href="#isi">Isi kotak</a><a href="#persiapan">Persiapan</a><a href="#giliran">Giliran</a><a href="#kombo">Kombo</a><a href="#sanggah">Sanggah</a><a href="#mitigasi">Mitigasi</a><a href="#ronde">Akhir ronde</a><a href="#menang">Menang/kalah</a><a href="#contoh">Contoh</a><a href="#faq">FAQ</a><a href="#online">Main online</a><a href="#sains">Dasar sains</a>
+</div></nav>
+<main>
+
+<section id="tujuan">
+  <h2>1. Tujuan permainan</h2>
+  <p>Kalian semua berbagi <b>satu laut</b>. Setiap pemain terpaksa mengeluarkan polusi (seperti aktivitas manusia sehari-hari), tetapi juga memegang kartu <b>Mitigasi</b> untuk melindungi laut.</p>
+  <div class="box key"><b>Dua hal yang harus kamu ingat:</b>
+    <ul style="margin:6px 0 0;padding-left:20px">
+      <li>Kalau <b>Indeks Kesehatan Laut</b> jatuh ke <b>0</b>, laut kolaps dan <b>semua pemain kalah</b>. Jadi kalian harus bekerja sama.</li>
+      <li>Kalau laut selamat sampai ronde terakhir, pemain dengan <b>Poin Mitigasi terbanyak</b> menang. Jadi kalian juga bersaing.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="isi">
+  <h2>2. Isi permainan</h2>
+  <p>Ada <b>5 jenis polutan</b>. Setiap jenis punya warna dan ikon sendiri, dipakai di semua kartunya:</p>
+  <div class="scroll"><table id="tPol"><thead><tr><th>Jenis polutan</th><th>Warna</th><th>Contoh sumber</th></tr></thead><tbody></tbody></table></div>
+  <p><b>32 kartu</b> terbagi menjadi 4 kategori:</p>
+  <div class="scroll"><table class="stack"><thead><tr><th>Kategori</th><th class="n">Jumlah</th><th>Fungsinya</th></tr></thead><tbody>
+    <tr><td><b>Sumber</b></td><td class="n">10</td><td>Asal pencemar: dari darat, laut, atau atmosfer (2 kartu per jenis polutan).</td></tr>
+    <tr><td><b>Jalur</b></td><td class="n">10</td><td>Proses oseanografi yang membawa polutan ke laut (2 kartu per jenis polutan).</td></tr>
+    <tr><td><b>Mitigasi</b></td><td class="n">7</td><td>Teknologi atau kebijakan untuk melawan polusi: 1 per jenis polutan + 2 <b>Konvensi Internasional</b> yang berlaku untuk semua jenis.</td></tr>
+    <tr><td><b>Dampak</b></td><td class="n">5</td><td>Akibat ekologis. Tidak dibagikan ke pemain; diletakkan di samping papan dan muncul saat kombo terjadi.</td></tr>
+  </tbody></table></div>
+  <p>Versi fisik juga memakai <b>papan Indeks Kesehatan Laut</b> (skala 0–100), <b>6 token akrilik</b> (1 penanda Indeks + 5 penanda poin pemain), dan buku panduan saku ini. Di versi online semuanya dihitung otomatis.</p>
+  <h3>Daftar lengkap 32 kartu</h3>
+  <div class="scroll"><table class="stack" id="tCards"><thead><tr><th>Kategori</th><th>Nama kartu</th><th>Polutan</th><th>Keterangan</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="persiapan">
+  <h2>3. Persiapan</h2>
+  <ol class="steps">
+    <li>Pisahkan 5 kartu <b>Dampak</b> dan jajarkan terbuka di samping papan sebagai referensi.</li>
+    <li>Kocok 27 kartu lainnya (Sumber, Jalur, Mitigasi) menjadi <b>dek</b>.</li>
+    <li>Bagikan kartu ke setiap pemain: <b>4 kartu</b> jika 3 pemain, <b>3 kartu</b> jika 4–5 pemain. Kartu di tangan dirahasiakan.</li>
+    <li>Letakkan penanda Indeks Kesehatan Laut di angka <b>70</b>. Semua pemain mulai dengan 0 Poin Mitigasi.</li>
+    <li>Tentukan pemain pertama secara acak. Permainan berjalan searah jarum jam selama <b>6 ronde</b> (3 pemain) atau <b>5 ronde</b> (4–5 pemain). Satu ronde = setiap pemain mendapat 1 giliran.</li>
+  </ol>
+</section>
+
+<section id="giliran">
+  <h2>4. Satu giliran = 3 langkah</h2>
+  <ol class="steps">
+    <li><b>Emisi &amp; Transportasi (wajib).</b> Mainkan <b>tepat 1</b> kartu polusi:
+      <ul><li>taruh 1 kartu <b>Sumber</b> terbuka di <b>Zona Pesisir</b> (tengah meja), <i>atau</i></li>
+      <li>pasang 1 kartu <b>Jalur</b> pada kartu Sumber di Zona Pesisir <b>yang jenis polutannya sama</b> (punya siapa pun). Ini membentuk <b>KOMBO</b>.</li></ul>
+      <div class="box warn" style="margin-bottom:0"><b>Aturan "polutan pasti menyebar":</b> kalau kamu memegang Jalur yang cocok dengan Sumber mana pun di Zona Pesisir, kamu <b>wajib</b> memasang Jalur itu. Kalau kamu sama sekali tidak bisa memainkan kartu polusi, lewati langkah ini.</div></li>
+    <li><b>Dampak Ekologis (hanya jika ada kombo).</b> Pemain lain boleh <b>menyanggah</b> (lihat bagian 6). Kalau tidak ada yang menyanggah: Indeks <b>−15</b> dan kartu Dampak yang sesuai masuk ke area <b>Dampak Aktif</b>.</li>
+    <li><b>Mitigasi (boleh).</b> Mainkan paling banyak 1 kartu Mitigasi untuk <b>Restorasi</b> atau <b>Pencegahan</b> (lihat bagian 7), atau langsung akhiri giliran.</li>
+  </ol>
+  <p><b>Akhir giliran:</b> ambil kartu dari dek sampai jumlah kartu di tanganmu kembali 4 (3 pemain) atau 3 (4–5 pemain). Kartu yang sudah dipakai masuk tumpukan buangan. Jika dek habis, kocok tumpukan buangan menjadi dek baru.</p>
+</section>
+
+<section id="kombo">
+  <h2>5. Kombo Sumber + Jalur</h2>
+  <p>Kombo terjadi saat Sumber dan Jalur dengan <b>jenis polutan yang sama</b> bertemu. Inilah inti "source-to-sink": polutan baru merusak laut setelah ada jalur yang membawanya.</p>
+  <div class="scroll"><table class="stack" id="tCombo"><thead><tr><th>Sumber (polutan)</th><th>+ Jalur</th><th>= Dampak</th><th>Mitigasi yang cocok</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section id="sanggah">
+  <h2>6. Menyanggah kombo</h2>
+  <p>Begitu kombo terbentuk, <b>setiap pemain selain pembuat kombo</b> boleh langsung menyanggah dengan memainkan 1 kartu Mitigasi <b>yang jenisnya cocok</b> atau kartu <b>Konvensi Internasional</b>.</p>
+  <ul>
+    <li>Kalau disanggah: dampak <b>dicegah</b>, Indeks tidak berubah, dan penyanggah mendapat <b>+3 Poin Mitigasi</b>. Hanya 1 pemain yang boleh menyanggah per kombo (yang paling cepat).</li>
+    <li>Kalau tidak ada yang menyanggah: Indeks <b>−15</b> dan kartu Dampak masuk ke area Dampak Aktif.</li>
+    <li>Dalam kedua kasus, kartu Sumber dan Jalur kombo itu dibuang.</li>
+    <li>Di versi online kamu punya <b>12 detik</b> untuk memutuskan.</li>
+  </ul>
+  <div class="box">Strateginya: menyanggah menyelamatkan laut dan memberi poin terbesar, tetapi kartu Mitigasimu jadi habis. Menyimpannya bisa berguna untuk kombo lain yang lebih berbahaya.</div>
+</section>
+
+<section id="mitigasi">
+  <h2>7. Mitigasi di giliranmu</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Aksi</th><th>Target</th><th>Efek</th><th class="n">Poin</th></tr></thead><tbody>
+    <tr><td><b>Restorasi</b></td><td>1 kartu di Dampak Aktif dengan jenis yang cocok</td><td>Dampak dihapus, Indeks <b>+20</b> (maksimal 100)</td><td class="n">+2</td></tr>
+    <tr><td><b>Pencegahan</b></td><td>1 kartu Sumber di Zona Pesisir dengan jenis yang cocok</td><td>Sumber dibuang sebelum sempat menyebar</td><td class="n">+1</td></tr>
+  </tbody></table></div>
+  <p>Batasan supaya adil: kamu <b>tidak boleh</b> memulihkan Dampak yang baru kamu picu sendiri, atau mencegah Sumber yang baru kamu taruh sendiri, <b>di giliran yang sama</b>.</p>
+</section>
+
+<section id="ronde">
+  <h2>8. Akhir ronde: polusi yang dibiarkan</h2>
+  <p>Setelah semua pemain mendapat giliran, polusi yang masih tersisa di meja terus merusak laut:</p>
+  <ul>
+    <li>Setiap kartu di <b>Dampak Aktif</b>: Indeks <b>−5</b> (polutan persisten, seperti logam berat dan mikroplastik, tidak hilang sendiri).</li>
+    <li>Setiap kartu <b>Sumber</b> di Zona Pesisir: Indeks <b>−3</b> (pencemaran ringan yang terus mengalir).</li>
+  </ul>
+</section>
+
+<section id="menang">
+  <h2>9. Akhir permainan</h2>
+  <ul>
+    <li><b>Kalah bersama:</b> Indeks mencapai <b>0</b> kapan saja. Permainan langsung berhenti.</li>
+    <li><b>Laut selamat:</b> setelah ronde terakhir selesai, pemain dengan <b>Poin Mitigasi terbanyak</b> menang. Jika seri, pemenangnya adalah yang <b>paling sedikit memicu Dampak</b>. Jika masih seri, kemenangan dibagi.</li>
+  </ul>
+  <h3>Ringkasan angka</h3>
+  <div class="scroll"><table><thead><tr><th>Kejadian</th><th class="n">Indeks</th><th class="n">Poin pemain</th></tr></thead><tbody>
+    <tr><td>Awal permainan</td><td class="n">70</td><td class="n">0</td></tr>
+    <tr><td>Kombo tidak disanggah</td><td class="n">−15</td><td class="n">–</td></tr>
+    <tr><td>Menyanggah kombo</td><td class="n">0</td><td class="n">+3</td></tr>
+    <tr><td>Restorasi Dampak Aktif</td><td class="n">+20</td><td class="n">+2</td></tr>
+    <tr><td>Pencegahan Sumber</td><td class="n">0</td><td class="n">+1</td></tr>
+    <tr><td>Akhir ronde, tiap Dampak Aktif</td><td class="n">−5</td><td class="n">–</td></tr>
+    <tr><td>Akhir ronde, tiap Sumber di pesisir</td><td class="n">−3</td><td class="n">–</td></tr>
+  </tbody></table></div>
+  <p class="small">Angka-angka ini sudah diuji dengan simulasi ribuan permainan otomatis: laut kolaps di sekitar 1 dari 4–5 permainan, cukup menegangkan tanpa terasa mustahil.</p>
+</section>
+
+<section id="contoh">
+  <h2>10. Contoh satu giliran</h2>
+  <div class="flow"><b>Limbah Pertanian</b><i>+</i><b>Limpasan Sungai</b><i>→</i><b>Eutrofikasi &amp; Zona Mati</b></div>
+  <ol>
+    <li>Di Zona Pesisir sudah ada <b>Limbah Pertanian</b> milik Bira. Aqila memegang <b>Limpasan Sungai</b>, jadi ia wajib memasangnya: <b>KOMBO!</b></li>
+    <li>Bhanu memegang <b>Lahan Basah Buatan</b> (Mitigasi Nutrien), tapi memilih menyimpannya. Tidak ada yang menyanggah, jadi Indeks turun 70 → <b>55</b> dan <b>Eutrofikasi &amp; Zona Mati</b> masuk ke Dampak Aktif.</li>
+    <li>Di fase Mitigasi, Aqila tidak boleh memulihkan dampak yang baru ia picu, jadi ia mengakhiri giliran dan mengisi tangannya lagi.</li>
+    <li>Di gilirannya, Bhanu memainkan <b>Lahan Basah Buatan</b> sebagai Restorasi: dampak hilang, Indeks 55 → <b>75</b>, dan Bhanu mendapat +2 poin.</li>
+  </ol>
+</section>
+
+<section id="faq">
+  <h2>11. Pertanyaan yang sering muncul</h2>
+  <h3>Boleh memasang Jalur ke Sumber milik pemain lain?</h3><p>Boleh. Sumber di Zona Pesisir milik bersama, seperti pencemar di dunia nyata yang dampaknya ditanggung semua orang.</p>
+  <h3>Bagaimana kalau ada beberapa Sumber yang cocok?</h3><p>Kamu bebas memilih yang mana.</p>
+  <h3>Bolehkah memainkan Sumber walaupun memegang Jalur yang cocok?</h3><p>Tidak. Jika ada Jalur yang bisa dipasang, Jalur wajib dimainkan.</p>
+  <h3>Konvensi Internasional bisa dipakai untuk apa?</h3><p>Untuk semua yang bisa dilakukan kartu Mitigasi lain (sanggah, restorasi, pencegahan) pada jenis polutan apa pun. Kartu ini mewakili kebijakan lintas negara seperti MARPOL dan Konvensi Minamata.</p>
+  <h3>Apakah Dampak dengan jenis sama bisa aktif dua kali?</h3><p>Bisa. Masing-masing dihitung −5 di akhir ronde dan harus dipulihkan satu per satu.</p>
+  <h3>Bolehkah memainkan lebih dari 1 Mitigasi dalam satu giliran?</h3><p>Di fase Mitigasi hanya 1. Menyanggah terjadi di luar fase itu, jadi kamu tetap boleh menyanggah kombo pemain lain kapan pun.</p>
+</section>
+
+<section id="online">
+  <h2>12. Bermain online</h2>
+  <ol class="steps">
+    <li>Buka halaman game di HP atau laptop, lalu isi nama.</li>
+    <li>Satu orang menekan <b>Buat Room</b> dan menjadi <b>host</b>. Kode room (4 huruf + 1 angka) muncul di layar. Tekan <b>Salin link undangan</b> lalu kirim ke grup chat.</li>
+    <li>Pemain lain membuka link itu (atau memasukkan kode) lalu menekan <b>Gabung</b>.</li>
+    <li>Kalau pemain kurang dari 3, host bisa menekan <b>+ Tambah bot</b>. Setelah 3–5 pemain siap, host menekan <b>Mulai permainan</b>.</li>
+    <li>Saat giliranmu, kartu yang bisa dimainkan <b>menyala</b>. Ketuk kartu itu untuk membaca penjelasannya dan memilih aksi. Setiap giliran punya batas 90 detik; jika waktu habis, kartu dimainkan otomatis.</li>
+  </ol>
+  <div class="box warn"><b>Penting:</b> HP host menjalankan permainan. Host jangan menutup atau me-refresh halaman sampai permainan selesai. Pemain lain yang terputus cukup membuka lagi link-nya dan bergabung dengan kode yang sama.</div>
+  <p>Mau belajar dulu? Pilih <b>Latihan vs Bot</b> untuk bermain sendiri melawan 2–4 bot tanpa internet.</p>
+  <a class="cta" href="index.html">Buka game</a>
+</section>
+
+<section id="sains">
+  <h2>13. Dasar sains</h2>
+  <p>Setiap kombo dirancang berdasarkan mekanisme oseanografi lingkungan yang nyata:</p>
+  <div class="scroll"><table class="stack" id="tSci"><thead><tr><th>Kombo</th><th>Apa yang terjadi</th><th>Rujukan</th></tr></thead><tbody></tbody></table></div>
+  <p><b>Penyederhanaan dalam permainan:</b> pergerakan polutan 3 dimensi diringkas menjadi giliran kartu; reaksi kimia yang rumit diringkas menjadi pengurangan poin Indeks; fenomena cuaca seperti upwelling, badai, monsun, Arlindo, dan ENSO disiapkan untuk ekspansi berikutnya.</p>
+  <h3>Daftar pustaka</h3>
+  <ul style="font-size:15px">
+    <li>Ali, H., Khan, E., &amp; Ilahi, I. (2019). Environmental chemistry and ecotoxicology of hazardous heavy metals. <i>Journal of Chemistry</i>, 2019, 6730305.</li>
+    <li>Andrady, A. L. (2011). Microplastics in the marine environment. <i>Marine Pollution Bulletin</i>, 62(8), 1596–1605.</li>
+    <li>Doney, S. C., et al. (2007). Impact of anthropogenic atmospheric nitrogen and sulfur deposition on ocean acidification and the inorganic carbon system. <i>PNAS</i>, 104(37), 14580–14585.</li>
+    <li>Dong, Y., et al. (2022). Chronic oiling in global oceans. <i>Science</i>, 376(6599), 1300–1304.</li>
+    <li>Jambeck, J. R., et al. (2015). Plastic waste inputs from land into the ocean. <i>Science</i>, 347(6223), 768–771.</li>
+    <li>Malone, T. C., &amp; Newton, A. (2020). The globalization of cultural eutrophication in the coastal ocean. <i>Frontiers in Marine Science</i>, 7, 670.</li>
+  </ul>
+</section>
+</main>
+<footer>Source-to-Sink · Kelompok 8 · Oseanografi Lingkungan · Program Studi Oseanografi FITB ITB · 2026</footer>
+<script src="engine.js"></script>
+<script>
+{
+  const E = window.S2S, C = E.CARDS, P = E.POL;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const dot = p => '<span class="dot" style="background:' + (p === 'all' ? '#1f7a5c' : P[p].warna) + '"></span>';
+  const pn = p => p === 'all' ? 'Semua' : P[p].nama;
+  const cards = Object.values(C);
+  const ord = { sumber: 0, jalur: 1, mitigasi: 2, dampak: 3 }, kat = { sumber: 'Sumber', jalur: 'Jalur', mitigasi: 'Mitigasi', dampak: 'Dampak' };
+  const seen = {};
+  const list = cards.slice().sort((a, b) => ord[a.kat] - ord[b.kat]).filter(c => { const k = c.kat + c.nama; const dup = seen[k]; seen[k] = (seen[k] || 0) + 1; return !dup; });
+  document.querySelector('#tCards tbody').innerHTML = list.map(c => {
+    const n = seen[c.kat + c.nama];
+    return '<tr><td>' + kat[c.kat] + '</td><td><b>' + esc(c.nama) + '</b>' + (n > 1 ? ' ×' + n : '') + (c.asal ? ' <span style="opacity:.7">(' + c.asal + ')</span>' : '') + '</td><td>' + dot(c.pol) + pn(c.pol) + '</td><td>' + esc(c.teks) + '</td></tr>';
+  }).join('');
+  document.querySelector('#tPol tbody').innerHTML = E.POL_KEYS.map(p => '<tr><td><b>' + P[p].nama + '</b></td><td>' + dot(p) + '</td><td>' + cards.filter(c => c.kat === 'sumber' && c.pol === p).map(c => esc(c.nama)).join(', ') + '</td></tr>').join('');
+  const by = (k, p) => cards.find(c => c.kat === k && c.pol === p);
+  document.querySelector('#tCombo tbody').innerHTML = E.POL_KEYS.map(p => '<tr><td>' + dot(p) + cards.filter(c => c.kat === 'sumber' && c.pol === p).map(c => esc(c.nama)).join(' / ') + '</td><td>' + esc(by('jalur', p).nama) + '</td><td><b>' + esc(by('dampak', p).nama) + '</b></td><td>' + esc(by('mitigasi', p).nama) + ' atau Konvensi Internasional</td></tr>').join('');
+  document.querySelector('#tSci tbody').innerHTML = E.POL_KEYS.map(p => { const d = by('dampak', p); return '<tr><td>' + dot(p) + '<b>' + P[p].nama + ' + ' + esc(by('jalur', p).nama) + '</b></td><td>' + esc(d.teks) + '</td><td>' + esc(d.ref) + '</td></tr>'; }).join('');
+}
+</script>
+</body>
+</html>

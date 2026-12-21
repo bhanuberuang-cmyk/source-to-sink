@@ -1,0 +1,22 @@
+{
+  "name": "source-to-sink",
+  "version": "1.0.0",
+  "description": "Game kartu edukatif Source-to-Sink (web, 3-5 pemain)",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node test/engine.test.js",
+    "sim": "node test/sim.js 3000",
+    "serve": "node test/serve.js 8080"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "aedes": "^0.51.3",
+    "mqtt": "^5.18.0",
+    "ws": "^8.23.4"
+  }
+}
