@@ -11,7 +11,7 @@
     'wss://test.mosquitto.org:8081/mqtt',
   ];
   const TOPIC = code => 's2s-kel8/v1/' + code;
-  const TIMES = { reaction: 15000, turn: 90000, bot: 2600, botReact: [2400, 4200] }; // bot sengaja pelan supaya tiap langkah sempat terbaca
+  const TIMES = { krisis: 2400, reaction: 15000, turn: 90000, bot: 2600, botReact: [2200, 3800] }; // bot sengaja pelan supaya tiap langkah sempat terbaca
 
   const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
   function newRoomCode(brokerIdx) { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from(crypto.getRandomValues(new Uint8Array(4)), b => L[b % L.length]).join('') + brokerIdx; }
@@ -77,7 +77,7 @@
         if (this.secrets[m.pid] !== m.secret || this.lobby.started) return;
         this.lobby.players = this.lobby.players.filter(p => p.pid !== m.pid); this.emitLobby();
       } else if (m.type === 'act') {
-        if (this.secrets[m.pid] !== m.secret) return;
+        if (this.secrets[m.pid] !== m.secret || !m.a || m.a.t === 'reveal' || m.a.t === 'timeout') return; // aksi Bot Krisis hanya dari host
         this.act(m.pid, m.a);
       }
     }
@@ -102,7 +102,7 @@
     act(pid, a) {
       if (!this.s || !a || typeof a !== 'object') return { ok: false, error: 'Belum mulai' };
       const res = E.apply(this.s, pid, a);
-      if (!res.ok) { this.sendError(pid, res.error); return res; }
+      if (!res.ok) { if (pid) this.sendError(pid, res.error); return res; }
       this.after(); return res;
     }
     sendError(pid, error) {
@@ -114,11 +114,13 @@
       Object.values(this.timers).forEach(clearTimeout); this.timers = {};
       this.timerInfo = null;
       try { localStorage.setItem('s2s-host-' + this.code, JSON.stringify({ s, lobby: this.lobby, secrets: this.secrets, t: Date.now() })); } catch (e) {}
-      if (s.phase === 'reaction') {
+      if (s.phase === 'krisis') { // Bot Krisis membuka kartu dengan jeda supaya terbaca
+        this.timers.krisis = setTimeout(() => this.act(null, { t: 'reveal' }), TIMES.krisis);
+      } else if (s.phase === 'reaction') {
         const until = Date.now() + TIMES.reaction;
         this.timerInfo = { kind: 'reaction', until };
-        this.timers.react = setTimeout(() => this.act(s.pending.by, { t: 'timeout' }), TIMES.reaction);
-        s.players.filter(p => p.bot && p.pid !== s.pending.by).forEach((p, i) => {
+        this.timers.react = setTimeout(() => this.act(null, { t: 'timeout' }), TIMES.reaction);
+        s.players.filter(p => p.bot && s.pending.can.includes(p.pid)).forEach((p, i) => {
           const [a, b] = TIMES.botReact;
           this.timers['b' + i] = setTimeout(() => { if (s.phase !== 'reaction') return; const x = E.botAction(s, p.pid); if (x) this.act(p.pid, x); }, a + Math.random() * (b - a));
         });
