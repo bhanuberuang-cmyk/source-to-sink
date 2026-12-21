@@ -4,7 +4,7 @@ Game kartu edukatif online tentang jalur masuk dan penyebaran polutan laut.
 Kelompok 8, Oseanografi Lingkungan (T1), FITB ITB.
 
 - **Main:** buka `index.html` (lewat GitHub Pages), isi nama, lalu **Buat Room** dan bagikan kodenya. Bisa juga **Latihan vs Bot**.
-- **Aturan:** `rulebook.html` (versi PDF: `Rulebook_Source-to-Sink.pdf`).
+- **Aturan:** `rulebook.html` (versi PDF: `Rulebook_Source-to-Sink.pdf`), dan poster 2 halaman di `poster/` (sampul + aturan, siap cetak A4).
 
 ## Cara kerja online
 Tidak perlu server sendiri. HP pembuat room menjadi *host* yang menjalankan aturan, dan semua pesan lewat broker MQTT publik

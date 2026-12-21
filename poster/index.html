@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buku Aturan Source-to-Sink</title>
+<meta name="description" content="Buku aturan dua halaman bergaya sampul permainan klasik: sampul bergambar monster polusi dan nelayan, lalu halaman aturan main Source-to-Sink.">
+<style>
+@font-face { font-family: "Cinzel Decorative"; font-weight: 900; src: url(fonts/cinzel-decorative-latin-900-normal.woff2) format("woff2"); }
+@font-face { font-family: "Cinzel"; font-weight: 700; src: url(fonts/cinzel-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya"; font-weight: 400; src: url(fonts/alegreya-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya"; font-weight: 400; font-style: italic; src: url(fonts/alegreya-latin-400-italic.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya"; font-weight: 700; src: url(fonts/alegreya-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: "Alegreya"; font-weight: 800; src: url(fonts/alegreya-latin-800-normal.woff2) format("woff2"); }
+:root { --blue: #22468c; --ink: #10204a; --paper: #fbf8f0; }
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html { background: #5a6478; overflow-x: hidden; }
+body { margin: 0; padding: 24px 0; display: grid; gap: 24px; justify-content: center; font-family: "Alegreya", Georgia, serif; color: var(--ink); }
+.page { width: 210mm; height: 297mm; background: var(--blue); position: relative; overflow: hidden; padding: 9mm 10mm 8mm; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+/* butiran cetak supaya biru tidak rata seperti layar */
+.page::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .15 0 0 0 0 .35 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.rule { height: 0; border-top: 2.2px solid #f4f1e8; margin: 0 2mm; }
+.white { color: #f7f4ec; }
+/* ---------- Sampul ---------- */
+.mast { display: grid; grid-template-columns: 34mm minmax(0, 1fr); align-items: center; gap: 3mm; padding: 3mm 2mm 2.5mm; }
+.mast svg { width: 34mm; height: 40mm; }
+.title { font: 900 25.5mm/0.92 "Cinzel Decorative", serif; color: #f7f4ec; letter-spacing: .5mm;
+  -webkit-text-stroke: .5mm #0d1d44; paint-order: stroke fill; text-shadow: .9mm .9mm 0 #0d1d44; margin: 0; }
+.title span { display: block; }
+.title .to { font-size: .62em; letter-spacing: 1mm; }
+.sub { text-align: center; font: 700 7.4mm/1 "Cinzel", serif; letter-spacing: 1.6mm; padding: 3.2mm 0 2.6mm; }
+.art { flex: 1; margin: 4.5mm 1mm 4.5mm; border: 2.2mm solid #0b0f1c; border-radius: 9mm; overflow: hidden; position: relative; background: #0b0f1c; }
+.art img { width: 100%; height: 100%; object-fit: cover; object-position: 32% 50%; display: block; }
+.art .sig { position: absolute; right: 5mm; bottom: 3mm; font: italic 400 3.4mm "Alegreya", serif; color: #f7c25a; opacity: .85; }
+.tag { text-align: center; font: 700 6.3mm/1 "Cinzel", serif; letter-spacing: .5mm; padding: 2.8mm 0 2.4mm; }
+.foot { display: flex; justify-content: space-between; font: 400 3.6mm/1.2 "Alegreya", serif; padding: 2.4mm 3mm 0; letter-spacing: .3mm; }
+/* ---------- Halaman aturan ---------- */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 4mm; padding: 1.8mm 2mm 1.6mm; }
+.head h2 { margin: 0; white-space: nowrap; font: 900 12mm/1 "Cinzel Decorative", serif; color: #f7f4ec; -webkit-text-stroke: .35mm #0d1d44; paint-order: stroke fill; text-shadow: .6mm .6mm 0 #0d1d44; }
+.head p { margin: 0; font: italic 400 4mm/1.25 "Alegreya", serif; text-align: right; max-width: 80mm; }
+.sheet { flex: 1; margin: 3.5mm 1mm 3.5mm; background: var(--paper); border: 2.2mm solid #0b0f1c; border-radius: 9mm; padding: 5.5mm 7mm 4.5mm; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); grid-template-rows: auto auto 1fr; column-gap: 7mm; font-size: 3.4mm; line-height: 1.3; }
+.sheet h3 { font: 700 4.4mm/1.1 "Cinzel", serif; color: var(--blue); margin: 0 0 1.3mm; letter-spacing: .3mm; border-bottom: .5mm solid #c9cfdd; padding-bottom: .8mm; }
+.sheet p { margin: 0 0 2.8mm; }
+.sheet b { font-weight: 800; }
+.sheet ol { margin: 0 0 3.2mm; padding-left: 5mm; }
+.sheet ol li { margin-bottom: .6mm; }
+.big { font: 800 6mm/1 "Alegreya", serif; color: var(--blue); vertical-align: -.4mm; }
+.steps { display: grid; gap: 1.8mm; margin-bottom: 2.6mm; }
+.step { display: grid; grid-template-columns: 9mm minmax(0, 1fr); gap: 2mm; }
+.step i { font: 800 7mm/1 "Alegreya", serif; font-style: normal; color: var(--paper); background: var(--blue); border-radius: 2mm; height: 9mm; display: grid; place-items: center; }
+.step b:first-child { font: 700 3.9mm "Cinzel", serif; letter-spacing: .2mm; color: var(--ink); }
+.num { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5mm 3mm; font-size: 3.5mm; margin-bottom: 3mm; }
+.num span:nth-child(even) { font-weight: 800; text-align: right; }
+.num .neg { color: #b3261e; } .num .pos { color: #1b7a4f; }
+.combo { grid-column: 1 / -1; margin-top: 1mm; }
+table { width: 100%; border-collapse: collapse; font-size: 3.15mm; line-height: 1.2; table-layout: fixed; }
+th { font: 700 3.2mm "Cinzel", serif; text-align: left; color: var(--paper); background: var(--blue); padding: 1.3mm 1.6mm; letter-spacing: .2mm; }
+td { padding: 1.2mm 1.6mm; border-bottom: .35mm solid #d9dce6; vertical-align: top; }
+td:first-child { font-weight: 800; white-space: nowrap; }
+.chip { display: inline-block; width: 3mm; height: 3mm; border-radius: .7mm; margin-right: 1.4mm; vertical-align: -.3mm; }
+td.d { font-weight: 800; color: #8a1d16; }
+.end { display: grid; grid-template-columns: minmax(0, 1fr) 27mm; gap: 4mm; align-items: center; margin-bottom: 3mm; }
+.ref { font-size: 3.1mm; font-style: italic; color: #4a5470; }
+.end p { margin: 0; font-size: 3.4mm; }
+.end img { width: 27mm; height: 27mm; display: block; }
+.url { font: 700 3.6mm "Alegreya", serif; color: var(--blue); }
+.bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font: 700 15px "Alegreya", serif; }
+.bar a { color: #fff; background: #22468c; border: 2px solid #f4f1e8; border-radius: 999px; padding: 8px 16px; text-decoration: none; }
+@media print { .bar { display: none; } html { background: none; } body { padding: 0; gap: 0; } .page { box-shadow: none; break-after: page; } }
+</style>
+</head>
+<body>
+<nav class="bar"><a href="Rulebook_Poster_Source-to-Sink.pdf" download>Unduh PDF (A4)</a><a href="../">Main sekarang</a><a href="../rulebook.html">Panduan lengkap</a></nav>
+
+<!-- ================= HALAMAN 1: SAMPUL ================= -->
+<section class="page">
+  <div class="rule"></div>
+  <div class="mast">
+    <!-- lambang: tetesan berisi aliran sungai yang bermuara ke dasar -->
+    <svg viewBox="0 0 120 140" aria-hidden="true">
+      <path d="M60 6 C44 38 14 62 14 92 a46 46 0 0 0 92 0 C106 62 76 38 60 6Z" fill="#f7f4ec" stroke="#0d1d44" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M44 40 C70 56 30 72 58 86 S86 104 60 124" fill="none" stroke="#22468c" stroke-width="9" stroke-linecap="round"/>
+      <path d="M26 112 C44 120 76 120 94 112" fill="none" stroke="#0d1d44" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="60" cy="124" r="7" fill="#0d1d44"/>
+    </svg>
+    <h1 class="title"><span>Source</span><span class="to">to Sink</span></h1>
+  </div>
+  <div class="rule"></div>
+  <div class="sub white">Buku Aturan Permainan</div>
+  <div class="rule"></div>
+  <div class="art"><img src="art.jpg" alt="Monster raksasa dari jaring hantu, sachet, dan minyak bangkit dari laut senja, dihadang nelayan yang membentangkan oil boom kuning dari perahu"><span class="sig">Kelompok 8</span></div>
+  <div class="rule"></div>
+  <div class="tag white">Permainan Kartu Jalur Polutan Laut</div>
+  <div class="rule"></div>
+  <div class="foot white"><span>3–5 pemain · 15–25 menit · usia 15+</span><span>Oseanografi Lingkungan · FITB ITB</span></div>
+</section>
+
+<!-- ================= HALAMAN 2: ATURAN ================= -->
+<section class="page">
+  <div class="rule"></div>
+  <div class="head white"><h2>Aturan Main</h2><p>Satu laut untuk semua pemain. Kalian menjaganya bersama, tetapi hanya satu yang paling berjasa.</p></div>
+  <div class="rule"></div>
+  <div class="sheet">
+    <div>
+      <h3>Tujuan</h3>
+      <p>Indeks Kesehatan Laut dimulai dari <span class="big">70</span> (skala 0–100). Jika menyentuh <b>0</b>, laut kolaps dan <b>semua pemain kalah</b>. Jika laut bertahan sampai ronde terakhir, pemain dengan <b>Poin Mitigasi</b> terbanyak menang. Jika seri, menang yang paling sedikit memicu Dampak.</p>
+      <h3>Isi kotak</h3>
+      <p>32 kartu: <b>10 Sumber</b>, <b>10 Jalur</b>, <b>7 Mitigasi</b> (2 di antaranya <i>Konvensi Internasional</i> yang berlaku untuk semua polutan), dan <b>5 Dampak</b>. Ditambah papan Indeks, 6 token, dan buku saku ini.</p>
+      <h3>Persiapan</h3>
+      <ol>
+        <li>Jajarkan 5 kartu Dampak terbuka di samping papan.</li>
+        <li>Kocok 27 kartu lainnya menjadi dek.</li>
+        <li>Bagikan <b>4 kartu</b> (3 pemain) atau <b>3 kartu</b> (4–5 pemain).</li>
+        <li>Penanda Indeks di 70. Mainkan <b>6 ronde</b> (3 pemain) atau <b>5 ronde</b> (4–5 pemain).</li>
+      </ol>
+      <h3>Main daring</h3>
+      <div class="end">
+      <p>Pindai kode ini untuk bermain bersama 3–5 orang lewat ponsel masing-masing, atau latihan melawan bot. Alamat: <span class="url">bhanuberuang-cmyk.github.io/source-to-sink</span></p>
+      <img src="qr.svg" alt="Kode QR menuju game Source-to-Sink daring">
+      </div>
+      <p class="ref">Setiap kombo mewakili proses oseanografi nyata: Malone &amp; Newton (2020), Ali et al. (2019), Dong et al. (2022), Andrady (2011), Doney et al. (2007).</p>
+    </div>
+    <div>
+      <h3>Giliranmu</h3>
+      <div class="steps">
+        <div class="step"><i>1</i><div><b>Emisi</b> (wajib). Taruh 1 kartu <b>Sumber</b> di Zona Pesisir, atau pasang 1 kartu <b>Jalur</b> pada Sumber yang jenis polutannya sama, milik siapa pun. Punya Jalur yang cocok? Jalur itu wajib dipasang.</div></div>
+        <div class="step"><i>2</i><div><b>Kombo</b>. Sumber dan Jalur sejenis mengancam laut. Pemain lain boleh <b>menyanggah</b> dengan Mitigasi sejenis atau Konvensi Internasional: dampak batal, penyanggah +3 poin. Tidak ada yang menyanggah? Indeks −15 dan kartu Dampak menjadi aktif.</div></div>
+        <div class="step"><i>3</i><div><b>Mitigasi</b> (boleh, 1 kartu). <b>Restorasi</b> Dampak Aktif yang sejenis: Indeks +20, +2 poin. Atau <b>pencegahan</b> Sumber di pesisir: Sumber dibuang, +1 poin. Dampak atau Sumber yang baru kamu buat sendiri giliran ini tidak boleh kamu tangani.</div></div>
+        <div class="step"><i>4</i><div><b>Isi tangan</b> sampai 4 kartu (3 pemain) atau 3 kartu (4–5 pemain). Dek habis? Kocok tumpukan buangan.</div></div>
+      </div>
+      <h3>Akhir ronde</h3>
+      <p>Polusi yang dibiarkan terus merusak: setiap <b>Dampak Aktif</b> mengurangi Indeks 5, setiap <b>Sumber</b> yang masih di pesisir mengurangi 3. Logam berat dan mikroplastik tidak hilang dengan sendirinya.</p>
+      <h3>Angka penting</h3>
+      <div class="num">
+        <span>Kombo tidak disanggah</span><span class="neg">Indeks −15</span>
+        <span>Menyanggah kombo</span><span class="pos">+3 poin</span>
+        <span>Restorasi Dampak Aktif</span><span class="pos">Indeks +20 · +2 poin</span>
+        <span>Pencegahan Sumber</span><span class="pos">+1 poin</span>
+        <span>Akhir ronde, tiap Dampak Aktif</span><span class="neg">Indeks −5</span>
+        <span>Akhir ronde, tiap Sumber di pesisir</span><span class="neg">Indeks −3</span>
+      </div>
+    </div>
+    <div class="combo">
+      <h3>Lima jalur polutan</h3>
+      <table>
+        <colgroup><col style="width:15%"><col style="width:27%"><col style="width:19%"><col style="width:21%"><col style="width:18%"></colgroup>
+        <thead><tr><th>Polutan</th><th>Kartu Sumber</th><th>+ Jalur</th><th>= Dampak</th><th>Mitigasi</th></tr></thead>
+        <tbody>
+          <tr><td><span class="chip" style="background:#009E73"></span>Nutrien</td><td>Limbah Pertanian, Limbah Domestik</td><td>Limpasan Sungai</td><td class="d">Eutrofikasi &amp; Zona Mati</td><td>Lahan Basah Buatan</td></tr>
+          <tr><td><span class="chip" style="background:#B8478F"></span>Logam berat</td><td>Limbah Elektroplating, Tailing Tambang</td><td>Sedimentasi Estuari</td><td class="d">Biomagnifikasi Logam Berat</td><td>IPAL Industri</td></tr>
+          <tr><td><span class="chip" style="background:#3A3A3A"></span>Minyak</td><td>Kebocoran Tanker, Tumpahan Bunkering</td><td>Adveksi Arus &amp; Angin</td><td class="d">Lapisan Minyak (Oil Slick)</td><td>Oil Boom &amp; Skimmer</td></tr>
+          <tr><td><span class="chip" style="background:#2B8FD6"></span>Plastik</td><td>Sampah Domestik, Jaring Hantu</td><td>Konvergensi &amp; Gyre</td><td class="d">Mikroplastik di Gyre</td><td>Penghalang Sampah Sungai</td></tr>
+          <tr><td><span class="chip" style="background:#E08A00"></span>Gas asam</td><td>Emisi Pabrik, Emisi Kapal</td><td>Deposisi Basah/Kering</td><td class="d">Asidifikasi Laut</td><td>Scrubber Emisi</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="rule"></div>
+  <div class="foot white"><span>Source-to-Sink · Kelompok 8</span><span>Oseanografi Lingkungan · FITB ITB · 2026</span></div>
+</section>
+
+<script>
+// di layar sempit (ponsel), perkecil halaman A4 agar pas lebar layar
+function fit(){ var w = document.querySelector('.page').offsetWidth, z = Math.min(1, (Math.min(innerWidth, screen.width) - 16) / w);
+  document.querySelectorAll('.page').forEach(function(p){ p.style.zoom = z; }); }
+if (!matchMedia('print').matches) { addEventListener('resize', fit); addEventListener('load', fit); fit(); }
+</script>
+</body>
+</html>
