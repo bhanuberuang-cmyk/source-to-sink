@@ -16,8 +16,9 @@ Host jangan me-refresh halaman selama permainan berlangsung.
 | File | Isi |
 |---|---|
 | `engine.js` | Mesin aturan murni: 47 kartu (Dek Krisis, Dek Penjaga, Dampak, Peran), fase krisis/cegat/aksi, bot. Semua angka aturan ada di `RULES`. |
-| `net.js` | Host/klien lewat MQTT, Bot Krisis, timer giliran (90 dtk) dan cegat (15 dtk). |
+| `net.js` | Host/klien lewat MQTT, Bot Krisis, timer giliran (90 dtk), cegat (15 dtk), jeda ~4 dtk antarkartu krisis. |
 | `ui.js`, `style.css`, `index.html` | Tampilan untuk HP. |
+| `sfx.js` | Efek suara yang disintesis WebAudio (tanpa berkas audio), bisa dibisukan. |
 | `rulebook.html` | Panduan lengkap (tabel kartu dibuat otomatis dari `engine.js`). |
 | `vendor/mqtt.min.js` | Pustaka MQTT.js 5.18.0. |
 | `test/` | Unit test, simulasi balancing, dan server uji lokal. |

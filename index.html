@@ -8,7 +8,7 @@
 <meta name="description" content="Permainan kartu edukatif online 3–5 pemain tentang jalur masuk dan penyebaran polutan laut: Sumber, Jalur, Dampak, dan Mitigasi. Kelompok 8 Oseanografi Lingkungan ITB.">
 <meta name="theme-color" content="#132447">
 <link rel="preload" href="poster/fonts/alegreya-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=k4">
+<link rel="stylesheet" href="style.css?v=k5">
 </head>
 <body>
 
@@ -38,7 +38,7 @@
     </div>
     <div id="homeErr" class="err hidden"></div>
     <nav class="links"><a href="poster/">Buku aturan (poster)</a><a href="rulebook.html">Panduan lengkap</a><button id="bHowHome" class="link">Cara main 1 menit</button></nav>
-    <p class="credit">Kelompok 8 · Oseanografi Lingkungan · FITB ITB · versi kooperatif k4</p>
+    <p class="credit">Kelompok 8 · Oseanografi Lingkungan · FITB ITB · versi kooperatif k5</p>
   </div>
 </section>
 
@@ -64,7 +64,7 @@
 <!-- ===== Meja ===== -->
 <section id="game" class="hidden">
   <header class="hud">
-    <div class="meta"><span id="gRound">Ronde 1/5</span><span class="btns"><button id="bLog">Catatan</button><button id="bHelp" aria-label="Cara main">?</button></span></div>
+    <div class="meta"><span id="gRound">Ronde 1/5</span><span class="btns"><button id="bSnd" aria-label="Matikan suara"></button><button id="bLog">Catatan</button><button id="bHelp" aria-label="Cara main">?</button></span></div>
     <div class="gauge" role="meter" aria-label="Indeks Kesehatan Laut" aria-valuemin="0" aria-valuemax="100" id="gGauge"><i id="gBar"></i><b id="gIdx">70</b></div>
   </header>
   <div class="players" id="gPlayers"></div>
@@ -79,8 +79,9 @@
 <div id="status" class="status hidden"></div>
 
 <script src="vendor/mqtt.min.js"></script>
-<script src="engine.js?v=k4"></script>
-<script src="net.js?v=k4"></script>
-<script src="ui.js?v=k4"></script>
+<script src="sfx.js?v=k5"></script>
+<script src="engine.js?v=k5"></script>
+<script src="net.js?v=k5"></script>
+<script src="ui.js?v=k5"></script>
 </body>
 </html>

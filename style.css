@@ -289,3 +289,8 @@ a { color: inherit; }
 .kx.good .kx-body p b { color: #8fe3b4; }
 .card.x { filter: grayscale(.8) brightness(.8); position: relative; }
 .card.x::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top right, transparent calc(50% - 3px), var(--good) calc(50% - 3px) calc(50% + 3px), transparent calc(50% + 3px)); animation: pop .5s ease; }
+
+/* tombol suara */
+#bSnd { padding: 4px 9px !important; display: inline-flex; align-items: center; }
+#bSnd svg { width: 20px; height: 20px; }
+#bSnd.off { opacity: .6; }

@@ -63,7 +63,13 @@
   let toastT;
   function toast(text, kind) { const t = $('toast'); t.textContent = text; t.className = 'toast ' + (kind || ''); clearTimeout(toastT); toastT = setTimeout(() => t.classList.add('hidden'), 3800); }
   function status(t) { $('status').textContent = t; $('status').classList.toggle('hidden', !t); }
-  function act(a) { if (ui.role === 'host') ui.host.act(ui.me, a); else ui.client.act(a); }
+  const SFX = window.SFX || { play() {}, setMuted() {}, isMuted: () => true };
+  function act(a) { if (a.t === 'mitigasi' || a.t === 'cegat') SFX.play('play'); if (ui.role === 'host') ui.host.act(ui.me, a); else ui.client.act(a); }
+  // suara klik untuk semua tombol & kartu yang diketuk
+  document.addEventListener('pointerdown', e => { if (e.target.closest('button, .card, .chip, .dm, .jl, a, #kx')) SFX.play('tap'); }, true);
+  function syncSnd() { const b = $('bSnd'); if (!b) return; const m = SFX.isMuted(); b.classList.toggle('off', m); b.setAttribute('aria-label', m ? 'Nyalakan suara' : 'Matikan suara'); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>' + (m ? '<path d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' : '<path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>') + '</svg>'; }
+  if ($('bSnd')) $('bSnd').onclick = () => { SFX.setMuted(!SFX.isMuted()); syncSnd(); };
+  syncSnd();
 
   const hostCallbacks = () => ({ onLobby: renderLobby, onView: onView, onError: e => toast(e, 'bad'), onStatus: status });
 
@@ -194,7 +200,7 @@
     else { if (ui.sheet === 'react') closeSheet(); ui.passed = false; }
     if (v.phase === 'over') { ui.kq = []; clearTimeout(ui.kxT); ui.kxCur = null; kxIdle(); }
     else if (!ui.kxCur) kxIdle();
-    if (v.phase === 'over' && !ui.overShown) { ui.overShown = true; setTimeout(() => openOver(ui.view), 1500); }
+    if (v.phase === 'over' && !ui.overShown) { ui.overShown = true; setTimeout(() => { SFX.play(v.result && v.result.collapse ? 'lose' : 'win'); openOver(ui.view); }, 1500); }
   }
 
   function renderGame(v, prev) {
@@ -302,9 +308,19 @@
   function kxNext() {
     clearTimeout(ui.kxT); const it = ui.kq.shift(); ui.kxCur = it || null;
     if (!it) return kxIdle();
-    renderKx(it);
-    const base = it.kind === 'combo' ? 2600 : it.kind === 'turn' ? 1900 : 2200;
-    ui.kxT = setTimeout(kxNext, ui.kq.length ? Math.min(base, 1300) : base); // kalau antrean menumpuk, percepat
+    renderKx(it); kxSound(it);
+    // tempo santai: tiap kartu tampil cukup lama untuk dibaca (ketuk panggung untuk lanjut lebih cepat)
+    const base = it.kind === 'combo' ? (it.result ? 3800 : 3400) : it.kind === 'turn' ? 2400 : 3000;
+    ui.kxT = setTimeout(kxNext, ui.kq.length ? Math.min(base, 1800) : base); // kalau antrean menumpuk, percepat
+  }
+  function kxSound(it) {
+    const later = (n, ms) => setTimeout(() => SFX.play(n), ms);
+    if (it.kind === 'sumber') { SFX.play('flip'); later('sumber', 200); }
+    else if (it.kind === 'jalur') { SFX.play('flip'); later('jalur', 200); }
+    else if (it.kind === 'combo') { SFX.play('flip'); later('alarm', 260); if (it.result) later(it.result.ok ? 'up' : 'down', 1100); }
+    else if (it.kind === 'turn') { if (ui.view && it.pid === ui.view.me) SFX.play('turn'); }
+    else if (it.kind === 'act') SFX.play('up');
+    else if (it.kind === 'persist') SFX.play('down');
   }
   function kxIdle() { const v = ui.view; if (!v) return; renderKx({ kind: 'idle' }); }
   $('kx').onclick = () => { if (ui.kxCur) kxNext(); };
@@ -312,7 +328,7 @@
     const list = [ui.kxCur].concat(ui.kq).filter(x => x && x.kind === 'combo' && x.pol === pol && !x.result);
     const it = list[list.length - 1]; if (!it) return;
     it.result = result;
-    if (it === ui.kxCur) { renderKx(it); clearTimeout(ui.kxT); ui.kxT = setTimeout(kxNext, 2000); }
+    if (it === ui.kxCur) { renderKx(it); SFX.play(result.ok ? 'up' : 'down'); clearTimeout(ui.kxT); ui.kxT = setTimeout(kxNext, 2800); }
   }
   function renderKx(it) {
     const v = ui.view, el = $('kx'); if (!v) return;
