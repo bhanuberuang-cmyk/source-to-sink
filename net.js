@@ -11,7 +11,7 @@
     'wss://test.mosquitto.org:8081/mqtt',
   ];
   const TOPIC = code => 's2s-kel8/v1/' + code;
-  const TIMES = { reaction: 12000, turn: 90000, bot: 1400, botReact: [900, 2600] };
+  const TIMES = { reaction: 15000, turn: 90000, bot: 2600, botReact: [2400, 4200] }; // bot sengaja pelan supaya tiap langkah sempat terbaca
 
   const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghijkmnpqrstuvwxyz23456789'[b % 32]).join('');
   function newRoomCode(brokerIdx) { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; return Array.from(crypto.getRandomValues(new Uint8Array(4)), b => L[b % L.length]).join('') + brokerIdx; }

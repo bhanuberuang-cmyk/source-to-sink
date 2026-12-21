@@ -27,9 +27,9 @@
 
   function cardHTML(id, cls, extra) {
     const c = C[id]; if (!c) return '';
-    const foot = c.kat === 'sumber' ? 'Asal: ' + c.asal : c.kat === 'jalur' ? 'Membawa: ' + polName(c.pol) : c.kat === 'mitigasi' ? 'Menangani: ' + polName(c.pol) : 'Indeks −15';
+    const foot = c.kat === 'sumber' ? 'Taruh di pesisir' : c.kat === 'jalur' ? 'Sebarkan Sumber ' + polName(c.pol) : c.kat === 'mitigasi' ? 'Lawan: ' + polName(c.pol) : 'Indeks −15';
     return '<button class="card k-' + c.kat + ' ' + (cls || '') + '" style="--c:' + colorOf(c.pol) + '" data-id="' + id + '"' + (extra || '') + '>' +
-      '<span class="band">' + ipol(c.pol) + KAT[c.kat] + ' · ' + esc(polName(c.pol)) + '</span>' +
+      '<span class="band">' + ipol(c.pol) + KAT[c.kat] + '</span>' +
       '<span class="art" style="color:' + colorOf(c.pol) + '"><svg viewBox="0 0 64 60" aria-hidden="true">' + ART[c.kat] + '</svg></span>' +
       '<span><span class="nm">' + esc(c.nama) + '</span><span class="ft">' + esc(foot) + '</span></span></button>';
   }
@@ -40,7 +40,11 @@
   $('nm').value = NAME;
   if (/^#[A-Za-z]{4}\d$/.test(location.hash)) $('cd').value = location.hash.slice(1).toUpperCase();
 
-  function show(id) { ['home', 'lobby', 'game'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+  function show(id) {
+    ['home', 'lobby', 'game'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+    let seen = false; try { seen = !!localStorage.getItem('s2s-how'); } catch (e) {}
+    if (id === 'lobby' && !seen) setTimeout(openHow, 300);
+  }
   function homeErr(t) { $('homeErr').textContent = t; $('homeErr').classList.toggle('hidden', !t); }
   function needName() {
     const n = $('nm').value.trim();
@@ -89,7 +93,9 @@
     ui.lobby = l;
     if (l.started && ui.view) return;
     const isHost = ui.role === 'host';
-    $('lCode').textContent = l.code || '····';
+    const local = l.code === 'LOKAL';
+    $('lCode').textContent = l.code || '····'; $('lCode').classList.toggle('hidden', local);
+    $('lInfo').textContent = local ? 'Mode latihan: kamu bermain melawan bot di HP ini. Tambah bot sampai 3–5 pemain, lalu mulai.' : 'Bagikan kode ini ke teman. Mereka buka halaman yang sama, isi nama, lalu masukkan kodenya.';
     $('bShare').classList.toggle('hidden', !isHost || l.code === 'LOKAL');
     $('lPlayers').innerHTML = l.players.map(p => '<li><span>' + esc(p.name) + (p.pid === ui.me ? ' (kamu)' : '') + '</span>' +
       (p.host ? '<i class="tag">host</i>' : '') + (p.bot ? '<i class="tag">bot</i>' : '') +
@@ -125,66 +131,115 @@
     return uid;
   }
 
+  // ---------- Papan lajur: darat → jalur → laut ----------
+  const SHORT = { nut: ['Nutrien', 'Eutrofikasi'], log: ['Logam berat', 'Biomagnifikasi'], min: ['Minyak', 'Oil slick'], pla: ['Plastik', 'Mikroplastik'], asm: ['Gas asam', 'Asidifikasi'] };
+  const ICON_DM = '<path d="M12 3l10 18H2Z" fill="currentColor"/><path d="M12 10v5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="18" r="1.3" fill="#fff"/>';
+  const WAVE = '<svg viewBox="0 0 44 16" aria-hidden="true"><path d="M2 8c5-6 9 6 14 0s9 6 14 0" fill="none" stroke-width="3" stroke-linecap="round"/><path d="M33 3l8 5-8 5" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const initials = n => n.replace(/^Bot\s+/, '').slice(0, 9);
+  function boardHTML(v, o) {
+    o = o || {};
+    const T = o.targets || new Set(), F = o.fresh || new Set(), pd = v.pending;
+    let h = '<div class="lanes"><div class="lhead"><span>Polutan</span><span>Sumber di pesisir</span><span>Jalur</span><span>Dampak di laut</span></div>';
+    E.POL_KEYS.forEach((pol, i) => {
+      const col = colorOf(pol), srcs = v.board.sumber.filter(b => C[b.card].pol === pol), dms = v.board.dampak.filter(d => d.pol === pol);
+      const threat = pd && pd.pol === pol;
+      let src = srcs.map(b => '<button class="chip' + (T.has(b.uid) ? ' play' : '') + (F.has(b.uid) ? ' fresh' : '') + '" style="--c:' + col + '" data-id="' + b.card + '" data-uid="' + b.uid + '">' + ipol(pol) + '<span class="n">' + esc(C[b.card].nama) + '</span><span class="o">' + esc(initials(nameOf(v, b.by))) + '</span></button>').join('');
+      if (threat) src += '<button class="chip" style="--c:' + col + '" data-id="' + pd.jalurCard + '">' + ipol(pol) + '<span class="n">' + esc(C[pd.sumberCard].nama) + ' + ' + esc(C[pd.jalurCard].nama) + '</span></button>';
+      if (!src) src = '<span class="none">aman</span>';
+      const dmOn = dms.length > 0, dmUid = dmOn ? dms[0].uid : '';
+      const dmCls = 'dm' + (dmOn ? ' on' : '') + (dmOn && T.has(dmUid) ? ' play' : '') + (dmOn && F.has(dmUid) ? ' fresh' : '');
+      const dmTxt = esc(SHORT[pol][1]) + (dmOn ? '<br>AKTIF' + (dms.length > 1 ? ' ×' + dms.length : '') : threat ? '<br>TERANCAM' : '');
+      h += '<div class="lane' + (threat ? ' threat' : '') + '" data-pol="' + pol + '" style="--c:' + col + '">' +
+        '<div class="lp">' + ipol(pol) + esc(SHORT[pol][0]) + '</div>' +
+        '<div class="src">' + src + '</div>' +
+        '<div class="jl">' + WAVE + esc(C['J' + (i + 1) + 'a'].nama) + '</div>' +
+        '<button class="' + dmCls + '" data-id="' + E.DAMPAK_BY_POL[pol].id + '"' + (dmOn ? ' data-uid="' + dmUid + '"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + ICON_DM + '</svg>' + dmTxt + '</button></div>';
+    });
+    return h + '</div>';
+  }
+
   // ---------- Render meja ----------
   function onView(v) {
-    const first = !ui.view;
+    const first = !ui.view, prev = ui.view;
     ui.view = v;
-    if (first) { show('game'); ui.lastSeq = v.seq; }
-    renderGame(v);
-    if (!first) playEvents(v);
+    if (first) { show('game'); ui.lastSeq = v.seq; feedPush('Permainan dimulai. Indeks Kesehatan Laut ' + v.index + '. Jaga agar tidak sampai 0!', 'turn'); }
+    if (!first) playEvents(v, prev);
+    if (!prev || prev.turnNo !== v.turnNo) {
+      if (prev && prev.round !== v.round) feedPush('Ronde ' + v.round + ' dari ' + v.rounds + ' dimulai.', 'turn');
+      if (v.phase === 'turn') { const p = v.players[v.turn]; feedPush(p.pid === v.me ? 'Giliranmu!' : 'Giliran ' + p.name + '.', 'turn'); }
+    }
+    renderGame(v, prev);
     ui.lastSeq = v.seq;
-    // notifikasi giliran
     const myTurn = v.phase === 'turn' && v.players[v.turn].pid === v.me;
     const key = v.turnNo + ':' + myTurn;
     if (myTurn && ui.prevTurn !== key && navigator.vibrate) { try { navigator.vibrate(120); } catch (e) {} }
     ui.prevTurn = key;
-    // jendela sanggah
-    if (v.phase === 'reaction') openReaction(v);
-    else if (ui.sheet === 'react') closeSheet();
-    else if (ui.sheet === 'reactHidden') ui.sheet = null;
-    if (v.phase !== 'reaction') ui.passed = false;
-    if (v.phase === 'over' && !ui.overShown) { ui.overShown = true; setTimeout(() => openOver(ui.view), 900); }
+    // jendela sanggah: popup hanya kalau kamu benar-benar bisa menyanggah
+    if (v.phase === 'reaction') handleReaction(v);
+    else { if (ui.sheet === 'react') closeSheet(); ui.passed = false; }
+    if (v.phase === 'over' && !ui.overShown) { ui.overShown = true; setTimeout(() => openOver(ui.view), 1500); }
   }
 
-  function renderGame(v) {
-    $('gRound').textContent = 'Ronde ' + v.round + '/' + v.rounds;
-    $('gDeck').textContent = 'Dek ' + v.deck;
+  function renderGame(v, prev) {
+    $('gRound').textContent = 'Ronde ' + v.round + ' / ' + v.rounds;
     const pct = Math.max(0, Math.min(100, v.index));
     $('gBar').style.width = pct + '%';
-    $('gBar').style.background = pct > 60 ? 'linear-gradient(90deg,#1f9d6b,#4cc38a)' : pct > 30 ? 'linear-gradient(90deg,#d58b00,#f0b429)' : 'linear-gradient(90deg,#b3261e,#e5534b)';
-    $('gIdx').textContent = 'Indeks Kesehatan Laut ' + v.index + '/100';
+    $('gBar').style.background = pct > 60 ? 'linear-gradient(90deg,#2f8f63,#5cbf8a)' : pct > 30 ? 'linear-gradient(90deg,#c98a1c,#e6b24c)' : 'linear-gradient(90deg,#9e2f22,#d9573f)';
+    $('gIdx').textContent = 'Indeks Kesehatan Laut ' + v.index + ' / 100';
     $('gGauge').setAttribute('aria-valuenow', v.index);
-    $('gPlayers').innerHTML = v.players.map((p, i) => '<div class="pl' + (i === v.turn && v.phase !== 'over' ? ' now' : '') + '"><b>' + esc(p.name) + (p.pid === v.me ? ' (kamu)' : '') + '</b>' +
-      p.pm + ' poin · ' + p.n + ' kartu' + (p.bot ? ' · bot' : '') + '</div>').join('');
+    if (prev && prev.index !== v.index) { const g = $('gGauge'); g.classList.remove('hit', 'heal'); void g.offsetWidth; g.classList.add(v.index < prev.index ? 'hit' : 'heal'); }
+    $('gPlayers').innerHTML = v.players.map((p, i) => '<div class="pl' + (i === v.turn && v.phase !== 'over' ? ' now' : '') + (p.pid === v.me ? ' me' : '') + '"><span class="pm">' + p.pm + '</span><b>' + esc(p.name) + (p.pid === v.me ? ' (kamu)' : '') + '</b><small>poin · ' + p.n + ' kartu</small></div>').join('');
     const moves = myMoves(v);
     const targets = new Set(moves.map(m => m.target).filter(Boolean));
-    $('gSrc').innerHTML = v.board.sumber.length ? v.board.sumber.map(b => cardHTML(b.card, 'mini' + (targets.has(b.uid) ? ' play' : ''), ' data-uid="' + b.uid + '"').replace('</button>', '<span class="owner">' + esc(nameOf(v, b.by)) + '</span></button>')).join('') : '<div class="empty">Belum ada sumber pencemar. Laut masih aman… untuk sekarang.</div>';
-    $('gHarm').innerHTML = v.board.dampak.length ? v.board.dampak.map(d => cardHTML(d.card, 'mini' + (targets.has(d.uid) ? ' play' : ''), ' data-uid="' + d.uid + '"')).join('') : '<div class="empty">Tidak ada dampak aktif.</div>';
+    const fresh = new Set();
+    if (prev) { const old = new Set(prev.board.sumber.map(b => b.uid).concat(prev.board.dampak.map(d => d.uid))); v.board.sumber.concat(v.board.dampak).forEach(x => { if (!old.has(x.uid)) fresh.add(x.uid); }); }
+    $('gBoard').innerHTML = boardHTML(v, { targets, fresh });
+    (ui.flash || []).forEach(([pol, k]) => { const l = $('gBoard').querySelector('.lane[data-pol="' + pol + '"]'); if (l) l.classList.add(k); });
+    ui.flash = [];
+    const th = $('gBoard').querySelector('.lane.threat'); if (th) th.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     const playable = new Set(moves.map(m => m.card).filter(Boolean));
     $('gHand').innerHTML = v.hand.map(id => cardHTML(id, playable.size ? (playable.has(id) ? 'play' : 'dim') : '')).join('') || '<div class="empty">Tanganmu kosong.</div>';
+    renderFeed();
     renderPrompt(v, moves);
   }
 
+  function stepsHTML(v) {
+    const cur = v.phase === 'reaction' ? 1 : v.stage === 'polusi' ? 0 : 2;
+    return '<ol class="steps">' + ['1 Emisi', '2 Kombo', '3 Mitigasi'].map((t, i) => '<li class="' + (i === cur ? 'now' : i < cur ? 'done' : '') + '">' + t + '</li>').join('') + '</ol>';
+  }
   function renderPrompt(v, moves) {
     const el = $('gPrompt'), p = v.players[v.turn];
-    const tm = v.timer && v.timer.kind === 'turn' ? '<span class="t" data-until="' + (v.recvAt + v.timer.ms) + '"></span>' : '';
-    el.className = 'prompt';
-    if (v.phase === 'over') { el.innerHTML = '<span>Permainan selesai.</span><button class="pri" id="bOver">Lihat hasil</button>'; $('bOver').onclick = () => openOver(v); return; }
-    if (v.phase === 'reaction') { el.className = 'prompt wait'; el.innerHTML = '<span>KOMBO! Menunggu sanggahan…</span><button id="bReopen">Lihat</button>'; $('bReopen').onclick = () => openReaction(v, true); return; }
-    if (p.pid !== v.me) { el.className = 'prompt wait'; el.innerHTML = '<span>Giliran <b>' + esc(p.name) + '</b>' + (v.stage === 'polusi' ? ' (fase emisi)' : ' (fase mitigasi)') + '…</span>' + tm; return; }
+    const tm = v.timer ? '<span class="t" data-until="' + (v.recvAt + v.timer.ms) + '"></span>' : '';
+    const set = (cls, msg) => { el.className = 'prompt' + (cls ? ' ' + cls : ''); el.innerHTML = (v.phase === 'over' ? '' : stepsHTML(v)) + '<div class="msg">' + msg + '</div>'; };
+    if (v.phase === 'over') { set('', '<span>Permainan selesai.</span><button class="pri" id="bOver">Lihat hasil</button>'); $('bOver').onclick = () => openOver(v); return; }
+    if (v.phase === 'reaction') {
+      const pd = v.pending, d = E.DAMPAK_BY_POL[pd.pol], who = nameOf(v, pd.by);
+      if (pd.by === v.me) { set('wait', '<span><b>Kombo-mu</b> mengancam laut dengan ' + esc(d.nama) + '. Menunggu apakah ada yang menyanggah…</span>' + tm); return; }
+      const cards = E.sanggahCards(pseudo(v), v.me), passed = ui.passed || pd.passed[v.me];
+      if (cards.length && !passed) { set('', '<span><b>' + esc(who) + '</b> membuat kombo ' + esc(SHORT[pd.pol][0]) + '. Kamu bisa <b>menyanggah</b>!</span>' + tm + '<button class="ok" id="bReopen">Sanggah?</button>'); $('bReopen').onclick = () => openReaction(v, true); return; }
+      set('wait', '<span><b>' + esc(who) + '</b> membuat kombo: ' + esc(d.nama) + ' mengancam. ' + (passed ? 'Menunggu pemain lain…' : 'Kamu tidak punya Mitigasi ' + esc(polName(pd.pol)) + ', jadi kamu otomatis melewati.') + '</span>' + tm);
+      return;
+    }
+    if (p.pid !== v.me) { set('wait', '<span>Giliran <b>' + esc(p.name) + '</b>: ' + (v.stage === 'polusi' ? 'sedang memainkan kartu polusi…' : 'boleh memakai Mitigasi…') + '</span>' + tm); return; }
     if (v.stage === 'polusi') {
       const forced = moves.length && moves.every(m => m.t === 'jalur');
-      el.innerHTML = '<span>Giliranmu! ' + (forced ? 'Ada Sumber yang cocok dengan Jalur di tanganmu, jadi kamu <b>wajib</b> memasang Jalur itu (polutan pasti menyebar).' : 'Mainkan 1 kartu polusi: taruh <b>Sumber</b> di pesisir atau pasang <b>Jalur</b> ke Sumber yang cocok.') + ' Ketuk kartu yang menyala.</span>' + tm;
+      set('', '<span>' + (forced ? 'Kamu punya <b>Jalur</b> yang cocok dengan Sumber di papan, jadi <b>wajib</b> memasangnya. Ketuk kartu yang menyala.' : 'Mainkan 1 kartu yang menyala: <b>Sumber</b> (taruh di pesisir) atau <b>Jalur</b> (sebarkan Sumber yang warnanya sama).') + '</span>' + tm);
     } else {
-      el.innerHTML = '<span>Fase mitigasi: mainkan 1 <b>Mitigasi</b> yang menyala, atau akhiri giliran.</span>' + tm + '<button class="ok" id="bEnd">Akhiri giliran</button>';
+      const any = moves.length > 0;
+      set('', '<span>' + (any ? 'Boleh pakai 1 <b>Mitigasi</b> yang menyala pada lajur yang berkedip, atau langsung selesai.' : 'Tidak ada Mitigasi yang bisa dipakai sekarang.') + '</span>' + tm + '<button class="' + (any ? '' : 'pri') + '" id="bEnd">Selesai</button>');
       $('bEnd').onclick = () => act({ t: 'endTurn' });
     }
   }
 
+  // ---------- Umpan peristiwa (pengganti popup) ----------
+  ui.feed = [];
+  function feedPush(text, kind) { ui.feed.unshift({ text, kind: kind || '' }); ui.feed.length = Math.min(ui.feed.length, 40); }
+  function renderFeed() { $('gFeed').innerHTML = ui.feed.slice(0, 3).map(f => '<div class="ev ' + f.kind + '"><i></i><span>' + esc(f.text) + '</span></div>').join(''); }
+
   // ---------- Ketuk kartu ----------
   document.addEventListener('click', e => {
-    const card = e.target.closest('.card'); if (!card || card.classList.contains('big')) return;
-    if (!ui.view || !$('sheet').classList.contains('hidden')) return;
+    const card = e.target.closest('.card, .chip, .dm'); if (!card || card.classList.contains('big') || card.closest('.demo')) return;
+    if (!ui.view || !$('sheet').classList.contains('hidden') || !$('game').contains(card)) return;
     openCard(card.dataset.id, card.dataset.uid);
   });
   function openCard(id, uid) {
@@ -215,61 +270,76 @@
   function closeSheet() { ui.sheet = null; $('sheet').className = 'sheet hidden'; }
   $('sheet').addEventListener('click', e => { if (e.target.closest('[data-close]') || (e.target === $('sheet') && ui.sheet !== 'react')) closeSheet(); });
 
-  function openReaction(v, force) {
+  function handleReaction(v) {
+    const pd = v.pending, key = 'r' + v.turnNo + pd.sumberCard + pd.jalurCard;
+    if (pd.by === v.me || pd.passed[v.me] || ui.passed) return;
+    const cards = E.sanggahCards(pseudo(v), v.me);
+    if (!cards.length) { // tidak bisa menyanggah: lewati otomatis supaya permainan tidak menunggu
+      if (ui.autoKey !== key) { ui.autoKey = key; setTimeout(() => { const w = ui.view; if (w && w.phase === 'reaction' && !w.pending.passed[w.me] && !ui.passed) { ui.passed = true; act({ t: 'pass' }); } }, 1800); }
+      return;
+    }
+    if (ui.reactKey !== key) { ui.reactKey = key; openReaction(v); }
+  }
+  function openReaction(v) {
     const pd = v.pending, d = E.DAMPAK_BY_POL[pd.pol];
-    const key = 'react' + v.seq + JSON.stringify(pd.passed);
-    if (ui.sheet === 'react' && ui.reactKey === key && !force) return;
-    if (ui.sheet === 'reactHidden' && !force) return;
-    ui.reactKey = key;
-    const mine = pd.by === v.me, passed = ui.passed || pd.passed[v.me];
-    const cards = mine ? [] : E.sanggahCards(pseudo(v), v.me);
+    const cards = E.sanggahCards(pseudo(v), v.me);
     const tm = v.timer && v.timer.kind === 'reaction' ? '<span class="count" data-until="' + (v.recvAt + v.timer.ms) + '"></span>' : '';
-    let acts;
-    if (mine) acts = '<p><b>Kamu</b> membuat kombo ini. Menunggu apakah ada yang menyanggah… ' + tm + '</p>';
-    else if (passed) acts = '<p>Kamu memilih membiarkan. Menunggu pemain lain… ' + tm + '</p>';
-    else acts = '<p>' + (cards.length ? 'Kamu bisa <b>MENYANGGAH</b> dengan kartu Mitigasi! ' : 'Kamu tidak punya Mitigasi yang cocok. ') + tm + '</p>' +
-      cards.map(c => '<button class="ok" data-s="' + c + '">SANGGAH pakai ' + esc(C[c].nama) + ' (+' + v.rules.pmSanggah + ' poin)</button>').join('') +
-      '<button data-pass>' + (cards.length ? 'Biarkan saja' : 'Oke, lanjut') + '</button>';
     openSheet('react',
-      '<h2>KOMBO! ' + esc(nameOf(v, pd.by)) + ' menyebarkan polutan</h2>' +
-      '<div class="combo">' + cardHTML(pd.sumberCard, 'mini') + '<span class="op">+</span>' + cardHTML(pd.jalurCard, 'mini') + '<span class="op">→</span>' + cardHTML(d.id, 'mini') + '</div>' +
+      '<h2>Kombo! Kamu bisa menyanggah</h2>' +
+      '<p style="text-align:center"><b>' + esc(nameOf(v, pd.by)) + '</b> menyebarkan polutan ' + esc(polName(pd.pol)) + ':</p>' +
+      '<div class="combo">' + cardHTML(pd.sumberCard, 'mini') + '<span class="op">+</span>' + cardHTML(pd.jalurCard, 'mini') + '<span class="op">=</span>' + cardHTML(d.id, 'mini') + '</div>' +
       '<div class="sci" style="--c:' + colorOf(pd.pol) + '"><b>' + esc(d.nama) + ':</b> ' + esc(d.teks) + '<span class="ref">' + esc(d.ref) + '</span></div>' +
-      '<p class="small">Jika tidak ada yang menyanggah dengan Mitigasi <b>' + esc(polName(pd.pol)) + '</b> atau <b>Konvensi Internasional</b>, Indeks Kesehatan Laut turun ' + v.rules.damage + ' dan kartu Dampak tetap aktif di laut.</p>' +
-      '<div class="acts">' + acts + '<button data-hide class="ghost" style="color:var(--ink);background:#d7ecef">Lihat meja</button></div>', true);
+      '<p>Kalau <b>tidak ada</b> yang menyanggah: Indeks −' + v.rules.damage + ' dan Dampak ini aktif (−' + v.rules.persist + ' tiap akhir ronde). Sisa waktu: ' + tm + '</p>' +
+      '<div class="acts">' + cards.map(c => '<button class="ok" data-s="' + c + '">Sanggah pakai ' + esc(C[c].nama) + ' (+' + v.rules.pmSanggah + ' poin)</button>').join('') +
+      '<button data-pass>Biarkan saja</button></div>', true);
     const inn = $('sheetIn');
-    inn.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { act({ t: 'sanggah', card: b.dataset.s }); closeSheet(); ui.sheet = 'reactHidden'; });
-    const pb = inn.querySelector('[data-pass]'); if (pb) pb.onclick = () => { ui.passed = true; act({ t: 'pass' }); openReaction(ui.view, true); };
-    inn.querySelector('[data-hide]').onclick = () => { closeSheet(); ui.sheet = 'reactHidden'; };
+    inn.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { ui.passed = true; act({ t: 'sanggah', card: b.dataset.s }); closeSheet(); });
+    inn.querySelector('[data-pass]').onclick = () => { ui.passed = true; act({ t: 'pass' }); closeSheet(); if (ui.view) renderPrompt(ui.view, myMoves(ui.view)); };
   }
 
-  // ---------- Peristiwa (toast) ----------
+  // ---------- Peristiwa → umpan + kedipan lajur ----------
   function playEvents(v) {
+    ui.flash = ui.flash || [];
     v.events.filter(ev => ev.seq > ui.lastSeq).forEach(ev => {
-      const who = ev.by ? nameOf(v, ev.by) : '';
-      if (ev.kind === 'dampak') toast(E.DAMPAK_BY_POL[ev.pol].nama + ' terjadi! Indeks −' + v.rules.damage + ' → ' + ev.index, 'bad');
-      else if (ev.kind === 'sanggah') toast(who + ' menyanggah dengan ' + C[ev.card].nama + '. Laut selamat!', 'good');
-      else if (ev.kind === 'restorasi') toast(who + ' memulihkan ' + E.DAMPAK_BY_POL[ev.pol].nama + ' dengan ' + C[ev.card].nama + '. Indeks +' + v.rules.restore, 'good');
-      else if (ev.kind === 'pencegahan') toast(who + ' menghentikan sumber ' + polName(ev.pol) + ' sebelum menyebar.', 'good');
-      else if (ev.kind === 'persist') toast('Akhir ronde: polusi yang dibiarkan mengurangi Indeks −' + ev.loss, 'bad');
-      else if (ev.kind === 'sumber' && ev.by !== v.me) toast(who + ' menaruh ' + C[ev.card].nama + ' di pesisir.');
+      const who = ev.by ? (ev.by === v.me ? 'Kamu' : nameOf(v, ev.by)) : '';
+      const D = p => E.DAMPAK_BY_POL[p].nama;
+      if (ev.kind === 'sumber') feedPush(who + ' menaruh Sumber ' + C[ev.card].nama + ' di pesisir.', '');
+      else if (ev.kind === 'combo') { feedPush(who + ' memasang ' + C[ev.jalur].nama + ' ke ' + C[ev.sumber].nama + ': KOMBO! ' + D(ev.pol) + ' mengancam.', 'combo'); }
+      else if (ev.kind === 'sanggah') { feedPush(who + ' menyanggah dengan ' + C[ev.card].nama + '. Dampak batal, +' + v.rules.pmSanggah + ' poin.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
+      else if (ev.kind === 'dampak') { feedPush('Tidak ada yang menyanggah: ' + D(ev.pol) + ' terjadi. Indeks −' + v.rules.damage + ' → ' + ev.index + '.', 'bad'); ui.flash.push([ev.pol, 'flash-bad']); }
+      else if (ev.kind === 'restorasi') { feedPush(who + ' memulihkan ' + D(ev.pol) + ' dengan ' + C[ev.card].nama + '. Indeks +' + v.rules.restore + ', +' + v.rules.pmRestore + ' poin.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
+      else if (ev.kind === 'pencegahan') { feedPush(who + ' menghentikan sumber ' + polName(ev.pol) + ' dengan ' + C[ev.card].nama + '. +' + v.rules.pmPrevent + ' poin.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
+      else if (ev.kind === 'persist') feedPush('Akhir ronde: ' + ev.n + ' Dampak aktif & ' + ev.m + ' Sumber di pesisir terus mencemari. Indeks −' + ev.loss + '.', 'bad');
+      else if (ev.kind === 'over') feedPush(ev.collapse ? 'Indeks mencapai 0. Laut kolaps!' : 'Permainan selesai. Laut bertahan!', ev.collapse ? 'bad' : 'good');
     });
   }
+
+  // ---------- Cara main (tutorial 1 menit) ----------
+  function openHow() {
+    const r = (ui.view && ui.view.rules) || E.RULES;
+    const demo = { board: { sumber: [{ uid: 'x1', card: 'S2', by: 'a' }, { uid: 'x2', card: 'S5', by: 'b' }], dampak: [{ uid: 'x3', pol: 'asm', card: 'D5', by: 'b' }] }, pending: { pol: 'pla', sumberCard: 'S7', jalurCard: 'J4a', by: 'a' }, players: [{ pid: 'a', name: 'Aqila' }, { pid: 'b', name: 'Bima' }] };
+    openSheet('help', '<h2>Cara Main 1 Menit</h2>' +
+      '<div class="how"><div class="goal"><b>Tujuan:</b> Indeks Kesehatan Laut mulai dari ' + r.startIndex + '. Kalau sampai <b>0</b>, laut kolaps dan <b>semua kalah</b>. Kalau laut bertahan sampai ronde terakhir, pemain dengan <b>poin</b> terbanyak menang.</div>' +
+      '<h3>Membaca papan</h3><p>Tiap baris = satu jenis polutan, mengalir dari kiri (darat) ke kanan (laut): <b>Sumber</b> → <b>Jalur</b> → <b>Dampak</b>.</p>' +
+      '<div class="demo">' + boardHTML(demo) + '</div>' +
+      '<p class="small">Contoh: Nutrien & Minyak punya Sumber di pesisir (belum menyebar). Plastik sedang <b>kombo</b> (berkedip kuning, menunggu sanggahan). Asidifikasi sudah <b>aktif</b> (merah).</p>' +
+      '<h3>Giliranmu, 3 langkah</h3>' +
+      '<div class="st"><i>1</i><p><b>Emisi (wajib).</b> Mainkan 1 kartu yang menyala: taruh <b>Sumber</b> di pesisir, atau pasang <b>Jalur</b> ke Sumber yang warnanya sama.</p></div>' +
+      '<div class="st"><i>2</i><p><b>Kombo.</b> Sumber + Jalur sewarna = polutan menyebar. Pemain lain yang punya <b>Mitigasi</b> sewarna boleh menyanggah (+' + r.pmSanggah + ' poin). Kalau tidak ada: Indeks −' + r.damage + ' dan Dampak jadi aktif. Popup hanya muncul kalau <b>kamu</b> bisa menyanggah.</p></div>' +
+      '<div class="st"><i>3</i><p><b>Mitigasi (boleh).</b> Pakai kartu hijau: pulihkan Dampak aktif (Indeks +' + r.restore + ', +' + r.pmRestore + ' poin) atau hentikan Sumber di pesisir (+' + r.pmPrevent + ' poin). Lalu tekan <b>Selesai</b>; kartumu diisi ulang otomatis.</p></div>' +
+      '<div class="goal"><b>Akhir ronde:</b> tiap Dampak aktif −' + r.persist + ', tiap Sumber di pesisir −' + r.persistSrc + '. Jadi bersihkan papan sebelum ronde berakhir!</div>' +
+      '<p class="small">Bingung kartu apa? Ketuk kartu atau baris mana pun untuk melihat penjelasan sainsnya. Riwayat lengkap ada di tombol <b>Catatan</b>.</p></div>' +
+      '<div class="acts"><button class="pri" data-close>Siap main!</button><a href="rulebook.html" target="_blank" rel="noopener" style="text-align:center;font-weight:700">Panduan lengkap</a></div>');
+    try { localStorage.setItem('s2s-how', '1'); } catch (e) {}
+  }
+  $('bHowHome').onclick = openHow; $('bHowLobby').onclick = openHow;
 
   // ---------- Log & bantuan ----------
   $('bLog').onclick = () => {
     const v = ui.view;
     openSheet('log', '<h2>Catatan permainan</h2><ul class="log">' + v.log.slice().reverse().map(l => '<li class="' + l.kind + '">' + esc(l.text) + '</li>').join('') + '</ul><div class="acts"><button data-close>Tutup</button></div>');
   };
-  $('bHelp').onclick = () => {
-    const r = ui.view.rules;
-    openSheet('help', '<h2>Cara main singkat</h2><div class="sci"><ol style="margin:0;padding-left:20px">' +
-      '<li><b>Fase emisi:</b> taruh 1 kartu <b>Sumber</b> di Zona Pesisir, atau pasang 1 kartu <b>Jalur</b> ke Sumber yang warnanya sama. Kalau bisa memasang Jalur, kamu wajib memasangnya.</li>' +
-      '<li><b>Kombo</b> (Sumber + Jalur cocok) mengancam laut. Pemain lain boleh <b>menyanggah</b> dengan Mitigasi yang cocok (+' + r.pmSanggah + ' poin). Kalau tidak, Indeks −' + r.damage + ' dan Dampak tetap aktif.</li>' +
-      '<li><b>Fase mitigasi:</b> boleh mainkan 1 Mitigasi: <b>Restorasi</b> Dampak aktif (Indeks +' + r.restore + ', +' + r.pmRestore + ' poin) atau <b>Pencegahan</b> Sumber di pesisir (+' + r.pmPrevent + ' poin).</li>' +
-      '<li>Akhir ronde: tiap Dampak aktif −' + r.persist + ', tiap Sumber di pesisir −' + r.persistSrc + '.</li>' +
-      '<li>Indeks 0 = semua kalah. Kalau laut bertahan sampai ronde terakhir, poin mitigasi terbanyak menang.</li></ol></div>' +
-      '<p><a href="rulebook.html" target="_blank" rel="noopener">Buka rulebook lengkap</a></p><div class="acts"><button data-close>Tutup</button></div>');
-  };
+  $('bHelp').onclick = openHow;
 
   // ---------- Akhir permainan ----------
   function openOver(v) {

@@ -5,97 +5,70 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Source-to-Sink</title>
 <meta name="description" content="Permainan kartu edukatif online 3–5 pemain tentang jalur masuk dan penyebaran polutan laut: Sumber, Jalur, Dampak, dan Mitigasi. Kelompok 8 Oseanografi Lingkungan ITB.">
-<meta name="theme-color" content="#073b4c">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#132447">
+<link rel="preload" href="poster/fonts/alegreya-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <!-- ===== Beranda ===== -->
 <section id="home">
-  <svg class="scene" viewBox="0 0 400 230" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <rect width="400" height="230" fill="#8fd3e8"/>
-    <circle cx="340" cy="38" r="20" fill="#ffe08a"/>
-    <!-- awan + hujan asam -->
-    <g fill="#fff"><ellipse cx="250" cy="40" rx="34" ry="13"/><ellipse cx="272" cy="32" rx="22" ry="13"/></g>
-    <g stroke="#e08a00" stroke-width="2.5" stroke-linecap="round"><path d="M238 58l-4 10M254 58l-4 10M270 58l-4 10"/></g>
-    <!-- daratan -->
-    <path d="M0 92 C60 80 110 86 170 104 L190 140 L0 140Z" fill="#7cb342"/>
-    <path d="M0 112 C50 104 100 110 160 126 L176 150 L0 150Z" fill="#5d9a2f"/>
-    <!-- sawah -->
-    <g stroke="#3f7a1d" stroke-width="2"><path d="M14 120h40M14 128h44M14 136h48"/></g>
-    <!-- pabrik + asap -->
-    <rect x="92" y="78" width="36" height="26" fill="#6b7a80"/><rect x="118" y="56" width="8" height="24" fill="#4f5b60"/>
-    <g fill="#c9c9c9" opacity=".9"><circle cx="124" cy="48" r="7"/><circle cx="134" cy="40" r="9"/><circle cx="148" cy="34" r="10"/></g>
-    <!-- sungai -->
-    <path d="M70 92 C90 112 120 118 150 128 C170 134 186 140 200 146" stroke="#2b8fd6" stroke-width="9" fill="none" stroke-linecap="round"/>
-    <!-- laut -->
-    <path d="M0 146 C60 140 120 150 200 144 S330 138 400 146 V230 H0Z" fill="#0e6e8c"/>
-    <path d="M0 146 C60 140 120 150 200 144 S330 138 400 146" stroke="#bfeaf2" stroke-width="3" fill="none"/>
-    <!-- kapal tanker + slick -->
-    <g transform="translate(270 124)"><path d="M0 14h70l-8 12H8Z" fill="#d64535"/><rect x="40" y="2" width="16" height="12" fill="#fff"/><rect x="46" y="-8" width="5" height="10" fill="#333"/></g>
-    <ellipse cx="300" cy="160" rx="40" ry="6" fill="#1e1e1e" opacity=".55"/>
-    <!-- plastik mengapung + ikan -->
-    <g fill="#9ad0f5"><rect x="214" y="158" width="7" height="14" rx="2" transform="rotate(30 217 165)"/><rect x="180" y="190" width="6" height="12" rx="2" transform="rotate(-40 183 196)"/></g>
-    <g fill="#ffb74d"><path d="M90 192c10-8 22-8 30 0-8 8-20 8-30 0Z"/><path d="M120 192l8-6v12Z"/></g>
-    <g fill="#ffd54a" opacity=".9"><path d="M330 200c8-6 18-6 24 0-6 6-16 6-24 0Z"/><path d="M354 200l6-5v10Z"/></g>
-    <!-- sedimen dasar -->
-    <path d="M0 222 C80 214 160 226 250 218 S360 214 400 220 V230 H0Z" fill="#c8a96a"/>
-  </svg>
-  <div class="panel">
-    <div>
-      <h1>Source-to-Sink</h1>
-      <p class="sub">Game kartu jalur polutan laut: dari sumber, lewat jalur penyebaran, sampai dampaknya, dan bagaimana kita mencegahnya. 3–5 pemain.</p>
+  <div class="hero">
+    <img src="poster/art.jpg" alt="Monster polusi dari jaring hantu dan minyak bangkit dari laut senja, dihadang nelayan yang membentangkan oil boom" width="2000" height="1800">
+    <div class="mast">
+      <div class="rule"></div>
+      <h1><span>Source</span><span class="to">to Sink</span></h1>
+      <div class="rule"></div>
+      <p class="kicker">Game kartu jalur polutan laut</p>
     </div>
+  </div>
+  <div class="panel">
+    <p class="sub">Polutan bergerak dari <b>sumber</b> di darat, laut, dan udara, lewat <b>jalur</b> oseanografi, sampai jadi <b>dampak</b> di laut. Jaga laut bersama 3–5 pemain, dan jadilah yang paling berjasa.</p>
     <label for="nm">Nama kamu</label>
     <input id="nm" maxlength="16" autocomplete="nickname" placeholder="mis. Aqila">
     <div class="row">
       <button id="bCreate" class="pri">Buat Room</button>
-      <button id="bBot">Latihan vs Bot</button>
+      <button id="bBot" class="alt">Latihan vs Bot</button>
     </div>
-    <label for="cd">Punya kode room?</label>
+    <div class="or"><span>atau gabung room teman</span></div>
     <div class="join">
-      <input id="cd" maxlength="5" placeholder="KODE" autocomplete="off" autocapitalize="characters">
+      <input id="cd" maxlength="5" placeholder="KODE" autocomplete="off" autocapitalize="characters" aria-label="Kode room">
       <button id="bJoin" class="ok">Gabung</button>
     </div>
     <div id="homeErr" class="err hidden"></div>
-    <a href="poster/" class="small">Buku aturan 2 halaman (poster)</a>
-    <a href="rulebook.html" class="small">Baca panduan lengkap (Rulebook)</a>
-    <p class="small">Kelompok 8 · Oseanografi Lingkungan · FITB ITB</p>
+    <nav class="links"><a href="poster/">Buku aturan (poster)</a><a href="rulebook.html">Panduan lengkap</a><button id="bHowHome" class="link">Cara main 1 menit</button></nav>
+    <p class="credit">Kelompok 8 · Oseanografi Lingkungan · FITB ITB</p>
   </div>
 </section>
 
 <!-- ===== Lobi ===== -->
 <section id="lobby" class="hidden">
   <div class="box">
-    <h2>Ruang tunggu</h2>
-    <p class="small">Bagikan kode ini ke teman. Mereka buka halaman yang sama, isi nama, lalu masukkan kodenya.</p>
+    <h2>Ruang Tunggu</h2>
+    <p class="small" id="lInfo">Bagikan kode ini ke teman. Mereka buka halaman yang sama, isi nama, lalu masukkan kodenya.</p>
     <div class="code" id="lCode">····</div>
-    <button id="bShare" class="ghost">Salin link undangan</button>
+    <button id="bShare" class="alt">Salin link undangan</button>
     <ul class="plist" id="lPlayers"></ul>
     <div id="lHost" class="hidden" style="display:grid;gap:8px">
-      <button id="bAddBot" class="ghost">+ Tambah bot</button>
+      <button id="bAddBot" class="alt">+ Tambah bot</button>
       <button id="bStart" class="pri">Mulai permainan</button>
       <p class="small" id="lHint"></p>
     </div>
     <p class="small" id="lWait">Menunggu host memulai permainan…</p>
+    <button id="bHowLobby" class="alt">Cara main 1 menit</button>
     <button id="bLeave" class="ghost">Keluar</button>
   </div>
 </section>
 
 <!-- ===== Meja ===== -->
 <section id="game" class="hidden">
-  <div class="top">
-    <div class="meta"><span id="gRound">Ronde 1/5</span><span id="gDeck"></span><span><button id="bLog">Log</button> <button id="bHelp">?</button></span></div>
+  <header class="hud">
+    <div class="meta"><span id="gRound">Ronde 1/5</span><span class="btns"><button id="bLog">Catatan</button><button id="bHelp" aria-label="Cara main">?</button></span></div>
     <div class="gauge" role="meter" aria-label="Indeks Kesehatan Laut" aria-valuemin="0" aria-valuemax="100" id="gGauge"><i id="gBar"></i><b id="gIdx">70</b></div>
-  </div>
+  </header>
   <div class="players" id="gPlayers"></div>
-  <div class="board">
-    <div class="zone coast"><h3>Zona Pesisir <small>Sumber yang belum menyebar · −3/ronde tiap kartu</small></h3><div class="cards" id="gSrc"></div></div>
-    <div class="zone harm"><h3>Dampak Aktif <small>−5/ronde tiap kartu</small></h3><div class="cards" id="gHarm"></div></div>
-  </div>
+  <div class="board" id="gBoard"></div>
+  <div class="feed" id="gFeed" aria-live="polite"></div>
   <div class="prompt" id="gPrompt"></div>
   <div class="hand" id="gHand"></div>
 </section>
