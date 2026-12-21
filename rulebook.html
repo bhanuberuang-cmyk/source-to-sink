@@ -45,6 +45,10 @@ td.n, th.n { text-align: right; white-space: nowrap; }
 .flow i { font-style: normal; color: var(--sea); }
 .cta { display: inline-block; background: var(--coral); color: #fff; text-decoration: none; font-weight: 800; padding: 10px 18px; border-radius: 12px; margin-top: 6px; }
 .small { font-size: 14px; opacity: .85; }
+.qr { float: right; margin: 0 0 8px 16px; text-align: center; background: #fff; color: var(--deep); border-radius: 12px; padding: 8px 8px 4px; }
+.qr img { width: 112px; height: 112px; display: block; }
+.qr figcaption { font-size: 12px; font-weight: 800; }
+@media (max-width: 600px) { .qr { display: none; } }
 footer { border-top: 1px solid #d6e5e8; padding: 18px; text-align: center; font-size: 14px; color: #4a5d63; }
 @media (max-width: 600px) {
   body { font-size: 16px; }
@@ -59,6 +63,7 @@ footer { border-top: 1px solid #d6e5e8; padding: 18px; text-align: center; font-
 </head>
 <body>
 <header><div class="w">
+  <figure class="qr"><img src="poster/qr.svg" alt="Kode QR menuju game Source-to-Sink"><figcaption>Pindai untuk main</figcaption></figure>
   <h1>Source-to-Sink</h1>
   <p>Panduan permainan kartu edukatif tentang <b>jalur masuk dan penyebaran polutan laut</b>: dari sumbernya di darat, laut, dan udara, lewat jalur penyebaran oseanografi, sampai dampaknya bagi ekosistem. Kalian satu tim Penjaga Laut melawan Bot Krisis.</p>
   <div class="facts"><span>3–5 pemain</span><span>Usia 15+</span><span>15–25 menit</span><span>47 kartu</span><span>Kooperatif</span></div>
@@ -222,6 +227,7 @@ footer { border-top: 1px solid #d6e5e8; padding: 18px; text-align: center; font-
   </ol>
   <div class="box warn"><b>Penting:</b> HP host menjalankan permainan dan Bot Krisis. Host jangan menutup atau me-refresh halaman sampai permainan selesai. Pemain lain yang terputus cukup membuka lagi link-nya dan bergabung dengan kode yang sama.</div>
   <p>Mau belajar dulu? Pilih <b>Latihan vs Bot</b> untuk bermain bersama 2–4 bot rekan setim.</p>
+  <p><b>Alamat game:</b> <a href="index.html">bhanuberuang-cmyk.github.io/source-to-sink</a>. Dari laptop atau kertas cetak, pindai kode QR di bagian atas panduan ini dengan kamera HP.</p>
   <a class="cta" href="index.html">Buka game</a>
 </section>
 
