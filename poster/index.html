@@ -65,7 +65,8 @@ td.d { font-weight: 800; color: #8a1d16; }
 .ref { font-size: 3.1mm; font-style: italic; color: #4a5470; }
 .end p { margin: 0; font-size: 3.4mm; }
 .end img { width: 27mm; height: 27mm; display: block; }
-.url { font: 700 3.6mm "Alegreya", serif; color: var(--blue); }
+.url { font: 700 3.6mm "Alegreya", serif; color: var(--blue); white-space: nowrap; text-decoration: none; }
+.urlp { margin-top: 1.2mm; }
 .bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font: 700 15px "Alegreya", serif; }
 .bar a { color: #fff; background: #22468c; border: 2px solid #f4f1e8; border-radius: 999px; padding: 8px 16px; text-decoration: none; }
 @media print { .bar { display: none; } html { background: none; } body { padding: 0; gap: 0; } .page { box-shadow: none; break-after: page; } }
@@ -118,9 +119,10 @@ td.d { font-weight: 800; color: #8a1d16; }
       </ol>
       <h3>Main daring</h3>
       <div class="end">
-      <p>Pindai kode ini untuk bermain bersama 3–5 orang lewat ponsel masing-masing, atau latihan dengan bot rekan setim. Alamat: <span class="url">bhanuberuang-cmyk.github.io/source-to-sink</span></p>
+      <p>Pindai kode ini untuk bermain bersama 3–5 orang lewat ponsel masing-masing, atau latihan dengan bot rekan setim.</p>
       <img src="qr.svg" alt="Kode QR menuju game Source-to-Sink daring">
       </div>
+      <p class="urlp"><a class="url" href="https://bhanuberuang-cmyk.github.io/source-to-sink/">bhanuberuang-cmyk.github.io/source-to-sink</a></p>
       <p class="ref">Setiap ancaman mewakili proses oseanografi nyata: Malone &amp; Newton (2020), Ali et al. (2019), Dong et al. (2022), Andrady (2011), Doney et al. (2007).</p>
     </div>
     <div>
