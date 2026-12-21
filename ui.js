@@ -177,7 +177,8 @@
       feedPush('Tim Penjaga siap. Indeks Kesehatan Laut ' + v.index + '. Krisis awal: ' + polName(v.scenario) + ' sudah mencemari pesisir.', 'turn');
       if (v.role) setTimeout(() => { if (ui.view && ui.view.phase !== 'over' && !ui.sheet) openRole(ui.view); }, 400);
     }
-    if (!first) playEvents(v, prev);
+    if (v.phase !== 'over' && (!prev || prev.turnNo !== v.turnNo)) ui.turnItem = { kind: 'turn', pid: v.players[v.turn].pid, round: v.round, rate: v.rate };
+    if (!first) playEvents(v, prev); else if (ui.turnItem) { kxPush(ui.turnItem); ui.turnItem = null; }
     if (!prev || prev.turnNo !== v.turnNo) {
       if (prev && prev.round !== v.round) feedPush('Ronde ' + v.round + ' dari ' + v.rounds + ': Bot Krisis kini membuka ' + v.rate + ' kartu tiap giliran.', 'turn');
       if (v.phase !== 'over') { const p = v.players[v.turn]; feedPush(p.pid === v.me ? 'Giliranmu! Bot Krisis membuka kartu dulu.' : 'Giliran ' + p.name + '.', 'turn'); }
@@ -191,7 +192,7 @@
     // jendela cegat: popup hanya untuk pemain yang boleh DAN bisa mencegat
     if (v.phase === 'reaction') handleReaction(v);
     else { if (ui.sheet === 'react') closeSheet(); ui.passed = false; }
-    if (v.phase === 'over') { ui.kq = []; clearTimeout(ui.kxT); ui.kxCur = null; $('kx').className = 'kx hidden'; }
+    if (v.phase === 'over') { ui.kq = []; clearTimeout(ui.kxT); ui.kxCur = null; kxIdle(); }
     else if (!ui.kxCur) kxIdle();
     if (v.phase === 'over' && !ui.overShown) { ui.overShown = true; setTimeout(() => openOver(ui.view), 1500); }
   }
@@ -218,6 +219,9 @@
     $('gHand').innerHTML = v.hand.map(id => cardHTML(id, playable.size ? (playable.has(id) ? 'play' : 'dim') : '')).join('') || '<div class="empty">Tanganmu kosong.</div>';
     renderFeed();
     renderPrompt(v, moves);
+    $('game').classList.toggle('myturn', v.phase !== 'over' && v.players[v.turn].pid === v.me);
+    const P = $('gPlayers'), nowEl = P.querySelector('.pl.now:not(.foe)') || P.querySelector('.pl.now');
+    if (nowEl && (nowEl.offsetLeft < P.scrollLeft || nowEl.offsetLeft + nowEl.offsetWidth > P.scrollLeft + P.clientWidth)) P.scrollTo({ left: nowEl.offsetLeft - 12, behavior: 'smooth' });
   }
 
   function stepsHTML(v) {
@@ -227,26 +231,25 @@
   function renderPrompt(v, moves) {
     const el = $('gPrompt'), p = v.players[v.turn], meNow = p.pid === v.me;
     const tm = v.timer ? '<span class="t" data-until="' + (v.recvAt + v.timer.ms) + '"></span>' : '';
-    const set = (cls, msg) => { el.className = 'prompt' + (cls ? ' ' + cls : ''); el.innerHTML = (v.phase === 'over' ? '' : stepsHTML(v)) + '<div class="msg">' + msg + '</div>'; };
+    const set = (cls, msg) => { el.className = 'prompt' + (cls ? ' ' + cls : ''); el.innerHTML = (v.phase === 'over' ? '' : '<div class="ph"><span class="who' + (meNow ? ' me' : '') + '">' + (meNow ? 'Giliranmu' : 'Giliran ' + esc(p.name)) + '</span>' + stepsHTML(v) + '</div>') + '<div class="msg">' + msg + '</div>'; };
     if (v.phase === 'over') { set('', '<span>Permainan selesai.</span><button class="pri" id="bOver">Lihat hasil</button>'); $('bOver').onclick = () => openOver(v); return; }
     if (v.phase === 'krisis') {
-      set('wait', '<span><b>Bot Krisis</b> membuka kartu pencemaran (sisa ' + v.revealLeft + ' dari ' + v.rate + ') untuk giliran ' + (meNow ? '<b>kamu</b>' : '<b>' + esc(p.name) + '</b>') + '…</span>');
+      set('wait', '<span>Tunggu, <b>Bot Krisis</b> membuka kartu (' + (v.rate - v.revealLeft + 1) + ' dari ' + v.rate + ')…</span>');
       return;
     }
     if (v.phase === 'reaction') {
       const pd = v.pending, d = E.DAMPAK_BY_POL[pd.pol];
       const cards = E.cegatCards(pseudo(v), v.me), passed = ui.passed || pd.passed[v.me];
       if (cards.length && !passed) { set('', '<span><b>ANCAMAN ' + esc(SHORT[pd.pol][1]) + '!</b> Kamu bisa <b>mencegat</b>.</span>' + tm + '<button class="ok" id="bReopen">Cegat?</button>'); $('bReopen').onclick = () => openReaction(v); return; }
-      const who = (meNow ? 'kamu' : esc(p.name)) + ' (sedang giliran) atau <b>' + esc(roleName(pd.pol)) + '</b>';
       const waiting = pd.can.filter(q => !pd.passed[q]).map(q => q === v.me ? 'kamu' : esc(nameOf(v, q)));
-      set('wait', '<span><b>' + esc(d.nama) + '</b> mengancam! Yang boleh mencegat: ' + who + '. ' + (waiting.length ? 'Menunggu ' + waiting.join(', ') + '…' : '') + '</span>' + tm);
+      set('wait', '<span>' + (waiting.length ? 'Menunggu <b>' + waiting.join(', ') + '</b> memutuskan cegat…' : 'Ancaman ' + esc(SHORT[pd.pol][1]) + '…') + '</span>' + tm);
       return;
     }
-    if (!meNow) { set('wait', '<span>Giliran <b>' + esc(p.name) + '</b>: memilih 1 Mitigasi untuk memulihkan laut…</span>' + tm); return; }
+    if (!meNow) { set('wait', '<span><b>' + esc(p.name) + '</b> sedang memilih Mitigasi…</span>' + tm); return; }
     let msg;
-    if (v.played) msg = 'Mitigasi sudah dipakai. Tekan <b>Selesai</b>; kartumu diisi ulang.';
-    else if (moves.length) msg = 'Boleh pakai 1 <b>Mitigasi</b> yang menyala: pulihkan <b>Dampak</b> (Indeks +' + v.rules.restore + ') atau hentikan <b>Sumber</b> di pesisir. Ketuk kartunya.';
-    else msg = 'Tidak ada Mitigasi yang cocok dengan papan. Simpan kartumu untuk mencegat nanti, lalu tekan <b>Selesai</b>.';
+    if (v.played) msg = 'Sudah beraksi. Tekan <b>Selesai</b>.';
+    else if (moves.length) msg = 'Ketuk kartu yang <b>menyala</b> untuk beraksi, atau <b>Selesai</b>.';
+    else msg = 'Tak ada kartu yang cocok. Simpan untuk mencegat, lalu <b>Selesai</b>.';
     set('', '<span>' + msg + '</span>' + tm + '<button class="' + (moves.length && !v.played ? '' : 'pri') + '" id="bEnd">Selesai</button>');
     $('bEnd').onclick = () => act({ t: 'endTurn' });
   }
@@ -254,7 +257,7 @@
   // ---------- Umpan peristiwa (pengganti popup) ----------
   ui.feed = [];
   function feedPush(text, kind) { ui.feed.unshift({ text, kind: kind || '' }); ui.feed.length = Math.min(ui.feed.length, 40); }
-  function renderFeed() { $('gFeed').innerHTML = ui.feed.slice(0, 3).map(f => '<div class="ev ' + f.kind + '"><i></i><span>' + esc(f.text) + '</span></div>').join(''); }
+  function renderFeed() { if (!$('gFeed')) return; $('gFeed').innerHTML = ui.feed.slice(0, 3).map(f => '<div class="ev ' + f.kind + '"><i></i><span>' + esc(f.text) + '</span></div>').join(''); }
 
   // ---------- Ketuk kartu / pemain ----------
   document.addEventListener('click', e => {
@@ -290,47 +293,75 @@
   }
   const roleAbility = pol => '<p class="small"><b>Kemampuan Siaga:</b> boleh mencegat ancaman <b>' + esc(polName(pol)) + '</b> kapan pun, walau bukan giliranmu. Pemain lain hanya boleh mencegat saat gilirannya sendiri.</p>';
 
-  // ---------- Panggung Bot Krisis (kartu yang dibuka tampil besar di bawah) ----------
+  // ---------- Panggung: satu baris tetap di antara papan dan tombol, menceritakan langkah demi langkah ----------
+  // Tidak pernah menutupi kartu/tombol. Antrean supaya urutan kejadian terbaca: giliran → kartu krisis → hasil → aksi.
   ui.kq = []; ui.kxT = null; ui.kxCur = null;
-  function kxPush(it) { ui.kq.push(it); if (ui.kq.length > 3) ui.kq.splice(0, ui.kq.length - 3); if (!ui.kxCur) kxNext(); }
-  function kxNext() { clearTimeout(ui.kxT); const it = ui.kq.shift(); ui.kxCur = it || null; if (!it) return kxIdle(); renderKx(it); ui.kxT = setTimeout(kxNext, it.kind === 'combo' ? 2600 : 2200); }
-  function kxIdle() { const v = ui.view; if (v && v.phase === 'krisis') renderKx({ kind: 'wait' }); else $('kx').className = 'kx hidden'; }
+  const roleAv = pol => '<span class="rav" style="--c:' + colorOf(pol) + '">' + ipol(pol) + '</span>';
+  const botAv = '<span class="rav foe">' + BOT_SVG + '</span>';
+  function kxPush(it) { ui.kq.push(it); if (ui.kq.length > 5) ui.kq.splice(0, ui.kq.length - 5); if (!ui.kxCur) kxNext(); }
+  function kxNext() {
+    clearTimeout(ui.kxT); const it = ui.kq.shift(); ui.kxCur = it || null;
+    if (!it) return kxIdle();
+    renderKx(it);
+    const base = it.kind === 'combo' ? 2600 : it.kind === 'turn' ? 1900 : 2200;
+    ui.kxT = setTimeout(kxNext, ui.kq.length ? Math.min(base, 1300) : base); // kalau antrean menumpuk, percepat
+  }
+  function kxIdle() { const v = ui.view; if (!v) return; renderKx({ kind: 'idle' }); }
   $('kx').onclick = () => { if (ui.kxCur) kxNext(); };
-  // hasil ancaman (dicegat / tidak) ditempel ke panggung ancaman yang sama
   function kxResult(pol, result) {
     const list = [ui.kxCur].concat(ui.kq).filter(x => x && x.kind === 'combo' && x.pol === pol && !x.result);
-    const it = list[list.length - 1];
-    if (!it) return;
+    const it = list[list.length - 1]; if (!it) return;
     it.result = result;
     if (it === ui.kxCur) { renderKx(it); clearTimeout(ui.kxT); ui.kxT = setTimeout(kxNext, 2000); }
   }
   function renderKx(it) {
     const v = ui.view, el = $('kx'); if (!v) return;
-    const pr = $('gPrompt').getBoundingClientRect(); el.style.top = Math.max(120, pr.top - 4) + 'px';
-    const who = v.players[v.turn], whoTxt = who.pid === v.me ? 'giliranmu' : 'giliran ' + who.name;
-    const count = it.k ? 'Kartu ' + it.k + ' dari ' + it.of + ' · ' + whoTxt : 'Membuka ' + v.rate + ' kartu · ' + whoTxt;
-    let cards, msg, cls = '';
-    if (it.kind === 'wait') {
-      cards = '<div class="kback"><span>' + BOT_SVG + '</span><b>KRISIS</b></div>';
-      msg = 'Bot Krisis mengocok dek…<br><small>Sumber → pesisir. Jalur → menyebarkan Sumber sejenis.</small>';
+    const cur = v.players[v.turn], curName = cur.pid === v.me ? 'kamu' : cur.name;
+    let av = botAv, title = 'Bot Krisis', sub = '', cards = '', msg = '', cls = 'foe';
+    const k = it.k ? 'kartu ' + it.k + ' dari ' + it.of : '';
+    if (it.kind === 'idle') {
+      if (v.phase === 'over') { cls = ''; av = ''; title = 'Permainan selesai'; msg = 'Tekan <b>Lihat hasil</b>.'; }
+      else if (v.phase === 'krisis') { sub = 'membuka kartu untuk giliran ' + curName; cards = '<div class="kback"><span>' + BOT_SVG + '</span></div>'; msg = 'Mengocok dek… (' + (v.rate - v.revealLeft + 1) + ' dari ' + v.rate + ')'; }
+      else if (v.phase === 'reaction') {
+        const pd = v.pending; cls = 'bad'; title = 'Ancaman ' + SHORT[pd.pol][1] + '!';
+        cards = cardHTML(pd.sumberCard, 'tiny') + '<i>+</i>' + cardHTML(pd.jalurCard, 'tiny') + '<i>=</i>' + cardHTML(E.DAMPAK_BY_POL[pd.pol].id, 'tiny');
+        msg = 'Menunggu pencegat: ' + esc(curName) + ' atau ' + esc(roleName(pd.pol)) + '.';
+      } else {
+        av = roleAv(cur.role); cls = cur.pid === v.me ? 'mine' : 'turn';
+        title = cur.pid === v.me ? 'Giliranmu' : 'Giliran ' + cur.name; sub = roleName(cur.role);
+        msg = cur.pid === v.me ? (v.played ? 'Tekan <b>Selesai</b> di bawah.' : 'Pakai 1 Mitigasi yang menyala, atau tekan <b>Selesai</b>.') : 'Sedang memilih Mitigasi…';
+      }
+    } else if (it.kind === 'turn') {
+      const p = v.players.find(x => x.pid === it.pid) || cur, mine = p.pid === v.me;
+      av = roleAv(p.role); cls = mine ? 'mine big' : 'turn big';
+      title = mine ? 'Giliranmu!' : 'Giliran ' + p.name; sub = 'Ronde ' + it.round + ' · ' + roleName(p.role);
+      msg = 'Bot Krisis membuka ' + it.rate + ' kartu dulu, lalu ' + (mine ? 'kamu' : esc(p.name)) + ' beraksi.';
     } else if (it.kind === 'sumber') {
-      cls = 'warn'; cards = cardHTML(it.card, 'flip');
-      msg = '<b>' + esc(C[it.card].nama) + '</b> mencemari pesisir.<br><small>Lajur ' + esc(SHORT[it.pol][0]) + '. Kalau Jalur-nya muncul, jadi ancaman ' + esc(SHORT[it.pol][1]) + '.</small>';
+      sub = k; cls = 'foe warn'; cards = cardHTML(it.card, 'tiny flip');
+      msg = '<b>' + esc(C[it.card].nama) + '</b> mencemari pesisir (lajur ' + esc(SHORT[it.pol][0]) + ').';
     } else if (it.kind === 'jalur') {
-      cls = 'warn'; cards = cardHTML(it.card, 'flip');
-      msg = '<b>' + esc(C[it.card].nama) + '</b> AKTIF sampai akhir ronde.<br><small>Sumber ' + esc(SHORT[it.pol][0]) + ' berikutnya langsung menyebar!</small>';
-    } else {
-      const res = it.result;
-      cls = res && res.ok ? 'good' : 'bad';
-      cards = cardHTML(it.sumber, 'mini') + '<i>+</i>' + cardHTML(it.jalur, 'mini' + (it.shown ? '' : ' flip')) + '<i>=</i>' + cardHTML(E.DAMPAK_BY_POL[it.pol].id, 'mini' + (res && res.ok ? ' x' : ''));
-      if (!res) msg = '<b>ANCAMAN ' + esc(SHORT[it.pol][1]) + '!</b> <small>Yang boleh mencegat: pemain yang sedang giliran atau ' + esc(roleName(it.pol)) + '.</small>';
-      else if (res.ok) msg = '<b>DICEGAT!</b> ' + esc(res.who) + ' memakai ' + esc(C[res.card].nama) + '. <small>' + esc(E.DAMPAK_BY_POL[it.pol].nama) + ' batal.</small>';
-      else msg = '<b>TIDAK DICEGAT.</b> ' + esc(E.DAMPAK_BY_POL[it.pol].nama) + ' terjadi. <small>Indeks −' + v.rules.damage + '.</small>';
+      sub = k; cls = 'foe warn'; cards = cardHTML(it.card, 'tiny flip');
+      msg = '<b>' + esc(C[it.card].nama) + '</b> AKTIF sampai akhir ronde. Sumber ' + esc(SHORT[it.pol][0]) + ' berikutnya langsung menyebar!';
+    } else if (it.kind === 'combo') {
+      const res = it.result; sub = k;
+      cls = res ? (res.ok ? 'good' : 'bad') : 'bad';
+      cards = cardHTML(it.sumber, 'tiny') + '<i>+</i>' + cardHTML(it.jalur, 'tiny' + (it.shown ? '' : ' flip')) + '<i>=</i>' + cardHTML(E.DAMPAK_BY_POL[it.pol].id, 'tiny' + (res && res.ok ? ' x' : ''));
+      title = 'Ancaman ' + SHORT[it.pol][1] + '!';
+      if (!res) msg = 'Boleh dicegat: ' + esc(curName) + ' atau ' + esc(roleName(it.pol)) + '.';
+      else if (res.ok) { av = res.role ? roleAv(res.role) : av; title = 'Dicegat!'; msg = '<b>' + esc(res.who) + '</b> memakai ' + esc(C[res.card].nama) + '. Dampak batal.'; }
+      else { title = 'Tidak dicegat'; msg = '<b>' + esc(E.DAMPAK_BY_POL[it.pol].nama) + '</b> terjadi. Indeks −' + v.rules.damage + '.'; }
       it.shown = true;
+    } else if (it.kind === 'act') {
+      av = roleAv(it.role); cls = 'good'; title = it.who; sub = it.restore ? 'Restorasi' : 'Pencegahan';
+      cards = cardHTML(it.card, 'tiny flip');
+      msg = it.restore ? esc(E.DAMPAK_BY_POL[it.pol].nama) + ' dipulihkan. <b>Indeks +' + v.rules.restore + '</b>.' : 'Sumber ' + esc(SHORT[it.pol][0]) + ' dihentikan sebelum menyebar.';
+    } else if (it.kind === 'persist') {
+      cls = 'bad'; title = 'Akhir ronde'; sub = 'polusi yang dibiarkan';
+      msg = [it.n ? it.n + ' Dampak aktif' : '', it.m ? it.m + ' Sumber di pesisir' : ''].filter(Boolean).join(' & ') + ' terus mencemari. <b>Indeks −' + it.loss + '</b>.';
     }
-    el.className = 'kx ' + cls + (it.kind === 'combo' ? ' combo' : '');
-    el.innerHTML = '<div class="kx-head"><span class="kx-av">' + BOT_SVG + '</span><div><b>Bot Krisis</b><small>' + esc(count) + '</small></div>' + (it.kind !== 'wait' ? '<em>ketuk untuk lanjut</em>' : '') + '</div>' +
-      '<div class="kx-body"><div class="kx-cards">' + cards + '</div><p>' + msg + '</p></div>';
+    el.className = 'stage ' + cls + (it.kind !== 'idle' ? ' live' : '');
+    el.innerHTML = '<div class="sh"><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + (it.kind !== 'idle' && ui.kq.length ? '<em>+' + ui.kq.length + '</em>' : '') + '</div>' +
+      '<div class="sb">' + av + (cards ? '<div class="kx-cards">' + cards + '</div>' : '') + '<p>' + msg + '</p></div>';
   }
   function openFoe() {
     const v = ui.view, r = v.rules, rate = Array.isArray(r.rate) ? r.rate : [r.rate];
@@ -386,21 +417,28 @@
   // ---------- Peristiwa → umpan + kedipan lajur ----------
   function playEvents(v) {
     ui.flash = ui.flash || [];
-    v.events.filter(ev => ev.seq > ui.lastSeq).forEach(ev => {
+    const evs = v.events.filter(ev => ev.seq > ui.lastSeq);
+    // urutan: kejadian akhir giliran lalu (persist) → banner giliran baru → kartu krisis giliran baru
+    let banner = ui.turnItem; ui.turnItem = null;
+    evs.forEach(ev => {
+      if (banner && /^krisis|^combo/.test(ev.kind)) { kxPush(banner); banner = null; }
       const who = ev.by ? (ev.by === v.me ? 'Kamu' : nameOf(v, ev.by)) : '';
       const D = p => E.DAMPAK_BY_POL[p].nama;
       if (ev.kind === 'krisisSumber') { feedPush('Bot Krisis: ' + C[ev.card].nama + ' mencemari pesisir.', ''); kxPush({ kind: 'sumber', card: ev.card, pol: ev.pol, k: ev.k, of: ev.of }); ui.flash.push([ev.pol, 'flash-warn']); }
       else if (ev.kind === 'krisisJalur') { feedPush('Bot Krisis: ' + C[ev.card].nama + ' AKTIF sampai akhir ronde. Sumber ' + polName(ev.pol) + ' berikutnya langsung menyebar!', 'combo'); kxPush({ kind: 'jalur', card: ev.card, pol: ev.pol, k: ev.k, of: ev.of }); ui.flash.push([ev.pol, 'flash-warn']); }
       else if (ev.kind === 'combo') { feedPush('ANCAMAN! ' + C[ev.sumber].nama + ' + ' + C[ev.jalur].nama + ' → ' + D(ev.pol) + '.', 'combo'); kxPush({ kind: 'combo', sumber: ev.sumber, jalur: ev.jalur, pol: ev.pol, k: ev.k, of: ev.of }); ui.flash.push([ev.pol, 'flash-bad']); }
-      if (ev.kind === 'cegat') kxResult(ev.pol, { ok: true, who, card: ev.card });
+      if (ev.kind === 'cegat') kxResult(ev.pol, { ok: true, who, card: ev.card, role: (v.players.find(x => x.pid === ev.by) || {}).role });
       if (ev.kind === 'dampak') kxResult(ev.pol, { ok: false });
       if (ev.kind === 'cegat') { feedPush(who + ' mencegat dengan ' + C[ev.card].nama + '. ' + D(ev.pol) + ' batal! +' + v.rules.pjCegat + ' PJ.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
       else if (ev.kind === 'dampak') { feedPush('Tidak dicegat: ' + D(ev.pol) + ' terjadi. Indeks −' + v.rules.damage + ' → ' + ev.index + '.', 'bad'); ui.flash.push([ev.pol, 'flash-bad']); }
       else if (ev.kind === 'restorasi') { feedPush(who + ' memulihkan ' + D(ev.pol) + ' dengan ' + C[ev.card].nama + '. Indeks +' + v.rules.restore + '.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
       else if (ev.kind === 'pencegahan') { feedPush(who + ' menghentikan Sumber ' + polName(ev.pol) + ' dengan ' + C[ev.card].nama + ' sebelum menyebar.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
       else if (ev.kind === 'persist') feedPush('Akhir ronde: ' + [ev.n ? ev.n + ' Dampak aktif' : '', ev.m ? ev.m + ' Sumber di pesisir' : ''].filter(Boolean).join(' & ') + ' terus mencemari. Indeks −' + ev.loss + '.', 'bad');
-      else if (ev.kind === 'over') feedPush(ev.collapse ? 'Indeks mencapai 0. Laut kolaps!' : 'Laut selamat! Tim Penjaga menang.', ev.collapse ? 'bad' : 'good');
+      if (ev.kind === 'restorasi' || ev.kind === 'pencegahan') { const p = v.players.find(x => x.pid === ev.by); kxPush({ kind: 'act', who: p ? (p.pid === v.me ? 'Kamu' : p.name) : who, role: p ? p.role : ev.pol, card: ev.card, pol: ev.pol, restore: ev.kind === 'restorasi' }); }
+      if (ev.kind === 'persist') kxPush({ kind: 'persist', n: ev.n, m: ev.m, loss: ev.loss });
+      if (ev.kind === 'over') feedPush(ev.collapse ? 'Indeks mencapai 0. Laut kolaps!' : 'Laut selamat! Tim Penjaga menang.', ev.collapse ? 'bad' : 'good');
     });
+    if (banner) kxPush(banner);
   }
 
   // ---------- Cara main (tutorial 1 menit) ----------

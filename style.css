@@ -239,31 +239,50 @@ a { color: inherit; }
 .pl.foe .rl svg { width: 26px; height: 26px; }
 .pl.foe.now { border-color: var(--bad); background: rgba(194,65,47,.38); }
 .pl.foe.now .rl { animation: wob 1s ease-in-out infinite; }
-.kx { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: min(100%, 760px); z-index: 15; display: grid; align-content: start; gap: 8px;
-  padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); background: #241018; border-top: 3px solid var(--bad); color: #fbe9e4; border-radius: 16px 16px 0 0; box-shadow: 0 -10px 30px rgba(0,0,0,.45); animation: kxin .35s ease; cursor: pointer; }
-.kx.hidden { display: none; }
-.kx.warn { border-top-color: var(--amber); }
-@keyframes kxin { from { transform: translate(-50%, 30px); opacity: 0; } }
-.kx-head { display: flex; align-items: center; gap: 10px; }
-.kx-head b { display: block; font: 700 19px "Cinzel", serif; letter-spacing: .05em; color: #fff; }
-.kx-head small { font-size: 14px; opacity: .85; }
-.kx-head em { margin-left: auto; font-size: 12px; opacity: .55; font-style: normal; align-self: flex-start; }
-.kx-av { flex: none; width: 58px; height: 58px; border-radius: 50%; background: #f4e3dc; box-shadow: 0 0 0 3px var(--bad); display: grid; place-items: center; animation: wob 1.1s ease-in-out infinite; }
-.kx-av svg { width: 50px; height: 50px; }
+/* Panggung: baris tetap di antara papan dan tombol aksi */
+.stage { margin: 6px 10px 0; padding: 7px 10px 8px; border-radius: 12px; background: #241018; border: 2px solid rgba(194,65,47,.55); color: #fbe9e4; display: grid; gap: 5px; min-height: 132px; cursor: pointer; }
+.stage.live { animation: kxin .3s ease; }
+@keyframes kxin { from { transform: translateY(8px); opacity: .3; } }
+.stage.warn { border-color: var(--amber); }
+.stage.bad { border-color: var(--bad); background: #2c0f12; }
+.stage.good { border-color: var(--good); background: #0f2a1f; }
+.stage.turn { background: rgba(255,255,255,.07); border-color: rgba(244,241,232,.35); color: var(--line); }
+.stage.mine { background: #3a2b08; border-color: var(--amber); color: #fff; }
+.stage.big .sh b { font-size: 22px; }
+.stage .sh { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.stage .sh b { font: 700 18px "Cinzel", serif; letter-spacing: .04em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage.mine .sh b { color: var(--amber); }
+.stage.bad .sh b { color: #ffb4a6; } .stage.good .sh b { color: #8fe3b4; }
+.stage .sh small { font-size: 13.5px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stage .sh em { margin-left: auto; font: 800 12px "Alegreya Sans", sans-serif; font-style: normal; background: rgba(255,255,255,.15); border-radius: 6px; padding: 0 6px; }
+.stage .sb { display: flex; align-items: center; gap: 10px; min-height: 96px; }
+.stage .sb p { margin: 0; font-size: 15.5px; line-height: 1.3; flex: 1; min-width: 0; }
+.stage.warn .sb p b { color: var(--amber); }
+.rav { flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--c); display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(255,255,255,.7); }
+.rav svg { width: 28px; height: 28px; color: #fff; }
+.rav.foe { background: #f4e3dc; box-shadow: 0 0 0 3px var(--bad); animation: wob 1.1s ease-in-out infinite; }
+.rav.foe svg { width: 40px; height: 40px; }
 @keyframes wob { 50% { transform: rotate(-6deg) scale(1.06); } }
-.kx-body { display: flex; align-items: center; gap: 14px; }
-.kx.combo .kx-body { flex-direction: column; align-items: stretch; gap: 8px; }
-.kx-cards { display: flex; align-items: center; gap: 6px; flex: none; justify-content: center; }
-.kx-cards i { font: 800 24px "Alegreya Sans", sans-serif; font-style: normal; color: var(--amber); }
-.kx-body p { margin: 0; font-size: 17px; line-height: 1.3; }
-.kx-body p small { font-size: 14.5px; opacity: .85; }
-.kx.bad .kx-body p b { color: #ffb4a6; }
-.kx.warn .kx-body p b { color: var(--amber); }
+.kx-cards { display: flex; align-items: center; gap: 3px; flex: none; }
+.kx-cards i { font: 800 18px "Alegreya Sans", sans-serif; font-style: normal; color: var(--amber); }
+.card.tiny { width: 66px; height: 92px; border-width: 2px; border-radius: 8px; }
+.card.tiny .band { font-size: 8px; padding: 3px 4px; gap: 2px; } .card.tiny .band svg { width: 10px; height: 10px; }
+.card.tiny .art svg { width: 26px; height: 26px; }
+.card.tiny .nm { font-size: 10.5px; line-height: 1.05; padding: 0 4px 5px; }
+.card.tiny .ft { display: none; }
+/* giliranku: tombol & tangan diberi sorotan */
+.myturn .prompt { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(230,178,76,.55); }
+.myturn .hand { background: linear-gradient(180deg, rgba(230,178,76,.16), transparent); }
+.prompt .ph { display: flex; align-items: center; gap: 6px; }
+.prompt .ph .steps { flex: 1; }
+.prompt .who { flex: none; font: 800 12.5px "Alegreya Sans", sans-serif; text-transform: uppercase; letter-spacing: .04em; padding: 3px 7px; border-radius: 6px; background: rgba(16,32,74,.12); max-width: 42%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prompt.wait .who { background: rgba(255,255,255,.12); }
+.prompt .who.me { background: var(--amber); color: var(--navy); }
 .card.flip { animation: flip .6s ease both; pointer-events: none; }
 @keyframes flip { 0% { transform: perspective(500px) rotateY(90deg) translateY(-18px); filter: brightness(.3); } 60% { transform: perspective(500px) rotateY(-8deg); filter: none; } 100% { transform: none; } }
-.kback { width: 112px; height: 158px; border-radius: 12px; background: repeating-linear-gradient(45deg, #3a1520 0 10px, #2d0f18 10px 20px); border: 3px solid var(--bad); display: grid; place-items: center; align-content: center; gap: 4px; animation: wob 1.2s ease-in-out infinite; }
-.kback span { width: 62px; height: 62px; border-radius: 50%; background: #f4e3dc; display: grid; place-items: center; }
-.kback svg { width: 54px; height: 54px; }
+.kback { width: 66px; height: 92px; border-radius: 12px; background: repeating-linear-gradient(45deg, #3a1520 0 10px, #2d0f18 10px 20px); border: 3px solid var(--bad); display: grid; place-items: center; align-content: center; gap: 4px; animation: wob 1.2s ease-in-out infinite; }
+.kback span { width: 44px; height: 44px; border-radius: 50%; background: #f4e3dc; display: grid; place-items: center; }
+.kback svg { width: 38px; height: 38px; }
 .kback b { font: 700 14px "Cinzel", serif; letter-spacing: .1em; color: #fff; }
 .foe-big { display: grid; place-items: center; } .foe-big svg { width: 110px; height: 110px; background: #f4e3dc; border-radius: 50%; padding: 6px; box-shadow: 0 0 0 4px var(--bad); }
 .kx.good { border-top-color: var(--good); }
