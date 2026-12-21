@@ -233,7 +233,7 @@
     const can = s.players.filter(q => eligible(s, q, pol) && q.hand.some(h => matches(h, pol))).map(q => q.pid);
     s.pending = { pol, sumberCard: srcCard, jalurCard, passed: {}, can };
     addLog(s, 'ANCAMAN: ' + DAMPAK_BY_POL[pol].nama + '! Ada yang bisa mencegat?', 'combo');
-    event(s, { kind: 'combo', pol, sumber: srcCard, jalur: jalurCard });
+    event(s, { kind: 'combo', pol, sumber: srcCard, jalur: jalurCard, k: s.revealNo, of: rateOf(s) });
     s.phase = 'reaction';
     if (!can.length) resolveDampak(s);
     return { ok: true };
@@ -249,6 +249,7 @@
 
     if (a.t === 'reveal') {
       if (s.phase !== 'krisis') return { ok: false, error: 'Bukan saatnya membuka kartu krisis.' };
+      s.revealNo = rateOf(s) - s.revealLeft + 1;
       const id = drawKrisis(s); s.lastKrisis = id;
       if (!id) { s.revealLeft = 1; afterReveal(s); return { ok: true }; }
       const c = CARDS[id];
@@ -261,7 +262,7 @@
         }
         s.board.sumber.push({ uid: 'b' + (s.uid++), card: id, t: s.turnNo });
         addLog(s, 'Bot Krisis membuka Sumber: ' + c.nama + ' (' + POL[c.pol].nama + ') mencemari pesisir.', 'src');
-        event(s, { kind: 'krisisSumber', card: id, pol: c.pol });
+        event(s, { kind: 'krisisSumber', card: id, pol: c.pol, k: s.revealNo, of: rateOf(s) });
         afterReveal(s);
         return { ok: true };
       }
@@ -269,7 +270,7 @@
       if (bi < 0) { // belum ada muatan: jalur aktif sampai akhir ronde
         s.board.jalur.push({ uid: 'j' + (s.uid++), card: id, pol: c.pol });
         addLog(s, 'Bot Krisis membuka Jalur: ' + c.nama + ' aktif sampai akhir ronde. Sumber ' + POL[c.pol].nama + ' yang muncul akan langsung menyebar.', 'src');
-        event(s, { kind: 'krisisJalur', card: id, pol: c.pol });
+        event(s, { kind: 'krisisJalur', card: id, pol: c.pol, k: s.revealNo, of: rateOf(s) });
         afterReveal(s);
         return { ok: true };
       }

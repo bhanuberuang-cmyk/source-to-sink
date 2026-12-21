@@ -22,6 +22,13 @@
     peran: '<circle cx="32" cy="15" r="10" fill="currentColor"/><path d="M12 58c0-16 9-26 20-26s20 10 20 26Z" fill="currentColor" opacity=".9"/><path d="M32 36l5 8-5 10-5-10Z" fill="#fff"/>',
     dampak: '<path d="M32 4l28 52H4Z" fill="currentColor" opacity=".9"/><path d="M32 22v16" stroke="#fff" stroke-width="6" stroke-linecap="round"/><circle cx="32" cy="47" r="3.5" fill="#fff"/>',
   };
+  // Bot Krisis: monster gumpalan minyak dan asap bermata kuning
+  const BOT_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#8b8f9c" opacity=".55"><circle cx="20" cy="9" r="5"/><circle cx="28" cy="5" r="4"/><circle cx="44" cy="8" r="5"/></g>' +
+    '<path d="M9 40C9 23 19 11 32 11s23 12 23 29c0 6-2 10-5 12 0 5-4 6-5 2-2 5-6 5-7 0-2 4-6 4-7 0-3 4-7 3-7-1-3 2-6-1-6-5-3-2-6-4-6-8Z" fill="#17161f"/>' +
+    '<ellipse cx="22" cy="20" rx="6" ry="3" fill="#fff" opacity=".12" transform="rotate(-25 22 20)"/>' +
+    '<path d="M16 23l11 5M48 23l-11 5" stroke="#e6b24c" stroke-width="3" stroke-linecap="round"/>' +
+    '<circle cx="24" cy="32" r="5" fill="#e6b24c"/><circle cx="40" cy="32" r="5" fill="#e6b24c"/><circle cx="25" cy="33" r="2" fill="#17161f"/><circle cx="39" cy="33" r="2" fill="#17161f"/>' +
+    '<path d="M23 44l4 3 5-3 5 3 4-3" fill="none" stroke="#e6b24c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/></svg>';
   const ipol = p => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICON_POL[p] + '</svg>';
   const colorOf = p => p === 'all' ? '#1f7a5c' : POL[p].warna;
   const polName = p => p === 'all' ? 'Semua polutan' : POL[p].nama;
@@ -184,6 +191,8 @@
     // jendela cegat: popup hanya untuk pemain yang boleh DAN bisa mencegat
     if (v.phase === 'reaction') handleReaction(v);
     else { if (ui.sheet === 'react') closeSheet(); ui.passed = false; }
+    if (v.phase === 'over') { ui.kq = []; clearTimeout(ui.kxT); ui.kxCur = null; $('kx').className = 'kx hidden'; }
+    else if (!ui.kxCur) kxIdle();
     if (v.phase === 'over' && !ui.overShown) { ui.overShown = true; setTimeout(() => openOver(ui.view), 1500); }
   }
 
@@ -195,7 +204,7 @@
     $('gIdx').textContent = 'Indeks Kesehatan Laut ' + v.index + ' / 100';
     $('gGauge').setAttribute('aria-valuenow', v.index);
     if (prev && prev.index !== v.index) { const g = $('gGauge'); g.classList.remove('hit', 'heal'); void g.offsetWidth; g.classList.add(v.index < prev.index ? 'hit' : 'heal'); }
-    $('gPlayers').innerHTML = v.players.map((p, i) => '<button class="pl' + (i === v.turn && v.phase !== 'over' ? ' now' : '') + (p.pid === v.me ? ' me' : '') + '" data-role="' + p.role + '" style="--c:' + colorOf(p.role) + '">' +
+    $('gPlayers').innerHTML = '<button class="pl foe' + (v.phase === 'krisis' ? ' now' : '') + '" data-foe="1"><span class="rl">' + BOT_SVG + '</span><b>Bot Krisis</b><small>lawan · dek ' + v.krisisLeft + ' kartu</small></button>' + v.players.map((p, i) => '<button class="pl' + (i === v.turn && v.phase !== 'over' ? ' now' : '') + (p.pid === v.me ? ' me' : '') + '" data-role="' + p.role + '" style="--c:' + colorOf(p.role) + '">' +
       '<span class="rl">' + ipol(p.role) + '</span><b>' + esc(p.name) + (p.pid === v.me ? ' (kamu)' : '') + '</b><small>' + esc(roleName(p.role)) + ' · ' + p.pj + ' PJ</small></button>').join('');
     const moves = myMoves(v);
     const targets = new Set(moves.map(m => m.target).filter(Boolean));
@@ -250,6 +259,7 @@
   // ---------- Ketuk kartu / pemain ----------
   document.addEventListener('click', e => {
     if (!ui.view || !$('sheet').classList.contains('hidden')) return;
+    if (e.target.closest('.pl[data-foe]')) { openFoe(); return; }
     const pl = e.target.closest('.pl[data-role]');
     if (pl && $('game').contains(pl)) { openRoleInfo(pl.dataset.role); return; }
     const card = e.target.closest('.card, .chip, .dm, .jl'); if (!card || card.classList.contains('big') || card.closest('.demo')) return;
@@ -279,6 +289,55 @@
     return '';
   }
   const roleAbility = pol => '<p class="small"><b>Kemampuan Siaga:</b> boleh mencegat ancaman <b>' + esc(polName(pol)) + '</b> kapan pun, walau bukan giliranmu. Pemain lain hanya boleh mencegat saat gilirannya sendiri.</p>';
+
+  // ---------- Panggung Bot Krisis (kartu yang dibuka tampil besar di bawah) ----------
+  ui.kq = []; ui.kxT = null; ui.kxCur = null;
+  function kxPush(it) { ui.kq.push(it); if (ui.kq.length > 3) ui.kq.splice(0, ui.kq.length - 3); if (!ui.kxCur) kxNext(); }
+  function kxNext() { clearTimeout(ui.kxT); const it = ui.kq.shift(); ui.kxCur = it || null; if (!it) return kxIdle(); renderKx(it); ui.kxT = setTimeout(kxNext, it.kind === 'combo' ? 2600 : 2200); }
+  function kxIdle() { const v = ui.view; if (v && v.phase === 'krisis') renderKx({ kind: 'wait' }); else $('kx').className = 'kx hidden'; }
+  $('kx').onclick = () => { if (ui.kxCur) kxNext(); };
+  // hasil ancaman (dicegat / tidak) ditempel ke panggung ancaman yang sama
+  function kxResult(pol, result) {
+    const list = [ui.kxCur].concat(ui.kq).filter(x => x && x.kind === 'combo' && x.pol === pol && !x.result);
+    const it = list[list.length - 1];
+    if (!it) return;
+    it.result = result;
+    if (it === ui.kxCur) { renderKx(it); clearTimeout(ui.kxT); ui.kxT = setTimeout(kxNext, 2000); }
+  }
+  function renderKx(it) {
+    const v = ui.view, el = $('kx'); if (!v) return;
+    const pr = $('gPrompt').getBoundingClientRect(); el.style.top = Math.max(120, pr.top - 4) + 'px';
+    const who = v.players[v.turn], whoTxt = who.pid === v.me ? 'giliranmu' : 'giliran ' + who.name;
+    const count = it.k ? 'Kartu ' + it.k + ' dari ' + it.of + ' · ' + whoTxt : 'Membuka ' + v.rate + ' kartu · ' + whoTxt;
+    let cards, msg, cls = '';
+    if (it.kind === 'wait') {
+      cards = '<div class="kback"><span>' + BOT_SVG + '</span><b>KRISIS</b></div>';
+      msg = 'Bot Krisis mengocok dek…<br><small>Sumber → pesisir. Jalur → menyebarkan Sumber sejenis.</small>';
+    } else if (it.kind === 'sumber') {
+      cls = 'warn'; cards = cardHTML(it.card, 'flip');
+      msg = '<b>' + esc(C[it.card].nama) + '</b> mencemari pesisir.<br><small>Lajur ' + esc(SHORT[it.pol][0]) + '. Kalau Jalur-nya muncul, jadi ancaman ' + esc(SHORT[it.pol][1]) + '.</small>';
+    } else if (it.kind === 'jalur') {
+      cls = 'warn'; cards = cardHTML(it.card, 'flip');
+      msg = '<b>' + esc(C[it.card].nama) + '</b> AKTIF sampai akhir ronde.<br><small>Sumber ' + esc(SHORT[it.pol][0]) + ' berikutnya langsung menyebar!</small>';
+    } else {
+      const res = it.result;
+      cls = res && res.ok ? 'good' : 'bad';
+      cards = cardHTML(it.sumber, 'mini') + '<i>+</i>' + cardHTML(it.jalur, 'mini' + (it.shown ? '' : ' flip')) + '<i>=</i>' + cardHTML(E.DAMPAK_BY_POL[it.pol].id, 'mini' + (res && res.ok ? ' x' : ''));
+      if (!res) msg = '<b>ANCAMAN ' + esc(SHORT[it.pol][1]) + '!</b> <small>Yang boleh mencegat: pemain yang sedang giliran atau ' + esc(roleName(it.pol)) + '.</small>';
+      else if (res.ok) msg = '<b>DICEGAT!</b> ' + esc(res.who) + ' memakai ' + esc(C[res.card].nama) + '. <small>' + esc(E.DAMPAK_BY_POL[it.pol].nama) + ' batal.</small>';
+      else msg = '<b>TIDAK DICEGAT.</b> ' + esc(E.DAMPAK_BY_POL[it.pol].nama) + ' terjadi. <small>Indeks −' + v.rules.damage + '.</small>';
+      it.shown = true;
+    }
+    el.className = 'kx ' + cls + (it.kind === 'combo' ? ' combo' : '');
+    el.innerHTML = '<div class="kx-head"><span class="kx-av">' + BOT_SVG + '</span><div><b>Bot Krisis</b><small>' + esc(count) + '</small></div>' + (it.kind !== 'wait' ? '<em>ketuk untuk lanjut</em>' : '') + '</div>' +
+      '<div class="kx-body"><div class="kx-cards">' + cards + '</div><p>' + msg + '</p></div>';
+  }
+  function openFoe() {
+    const v = ui.view, r = v.rules, rate = Array.isArray(r.rate) ? r.rate : [r.rate];
+    openSheet('card', '<h2>Bot Krisis</h2><div class="foe-big">' + BOT_SVG + '</div>' +
+      '<div class="sci" style="--c:var(--bad)">Lawan tim kalian. Setiap giliran ia membuka kartu dari <b>Dek Krisis</b> (Sumber dan Jalur pencemaran): ' + rate.map((n, i) => 'ronde ' + (i + 1) + ': ' + n).join(', ') + ' kartu per giliran. Sisa dek: ' + v.krisisLeft + ' kartu.</div>' +
+      '<p class="small">Sumber + Jalur sejenis = ancaman. Cegat dengan Mitigasi yang cocok sebelum menjadi Dampak.</p><div class="acts"><button data-close>Tutup</button></div>');
+  }
 
   // ---------- Peran ----------
   function openRole(v) {
@@ -330,10 +389,12 @@
     v.events.filter(ev => ev.seq > ui.lastSeq).forEach(ev => {
       const who = ev.by ? (ev.by === v.me ? 'Kamu' : nameOf(v, ev.by)) : '';
       const D = p => E.DAMPAK_BY_POL[p].nama;
-      if (ev.kind === 'krisisSumber') feedPush('Bot Krisis: ' + C[ev.card].nama + ' mencemari pesisir.', '');
-      else if (ev.kind === 'krisisJalur') feedPush('Bot Krisis: ' + C[ev.card].nama + ' AKTIF sampai akhir ronde. Sumber ' + polName(ev.pol) + ' berikutnya langsung menyebar!', 'combo');
-      else if (ev.kind === 'combo') feedPush('ANCAMAN! ' + C[ev.sumber].nama + ' + ' + C[ev.jalur].nama + ' → ' + D(ev.pol) + '.', 'combo');
-      else if (ev.kind === 'cegat') { feedPush(who + ' mencegat dengan ' + C[ev.card].nama + '. ' + D(ev.pol) + ' batal! +' + v.rules.pjCegat + ' PJ.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
+      if (ev.kind === 'krisisSumber') { feedPush('Bot Krisis: ' + C[ev.card].nama + ' mencemari pesisir.', ''); kxPush({ kind: 'sumber', card: ev.card, pol: ev.pol, k: ev.k, of: ev.of }); ui.flash.push([ev.pol, 'flash-warn']); }
+      else if (ev.kind === 'krisisJalur') { feedPush('Bot Krisis: ' + C[ev.card].nama + ' AKTIF sampai akhir ronde. Sumber ' + polName(ev.pol) + ' berikutnya langsung menyebar!', 'combo'); kxPush({ kind: 'jalur', card: ev.card, pol: ev.pol, k: ev.k, of: ev.of }); ui.flash.push([ev.pol, 'flash-warn']); }
+      else if (ev.kind === 'combo') { feedPush('ANCAMAN! ' + C[ev.sumber].nama + ' + ' + C[ev.jalur].nama + ' → ' + D(ev.pol) + '.', 'combo'); kxPush({ kind: 'combo', sumber: ev.sumber, jalur: ev.jalur, pol: ev.pol, k: ev.k, of: ev.of }); ui.flash.push([ev.pol, 'flash-bad']); }
+      if (ev.kind === 'cegat') kxResult(ev.pol, { ok: true, who, card: ev.card });
+      if (ev.kind === 'dampak') kxResult(ev.pol, { ok: false });
+      if (ev.kind === 'cegat') { feedPush(who + ' mencegat dengan ' + C[ev.card].nama + '. ' + D(ev.pol) + ' batal! +' + v.rules.pjCegat + ' PJ.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
       else if (ev.kind === 'dampak') { feedPush('Tidak dicegat: ' + D(ev.pol) + ' terjadi. Indeks −' + v.rules.damage + ' → ' + ev.index + '.', 'bad'); ui.flash.push([ev.pol, 'flash-bad']); }
       else if (ev.kind === 'restorasi') { feedPush(who + ' memulihkan ' + D(ev.pol) + ' dengan ' + C[ev.card].nama + '. Indeks +' + v.rules.restore + '.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
       else if (ev.kind === 'pencegahan') { feedPush(who + ' menghentikan Sumber ' + polName(ev.pol) + ' dengan ' + C[ev.card].nama + ' sebelum menyebar.', 'good'); ui.flash.push([ev.pol, 'flash-good']); }
@@ -353,7 +414,7 @@
       '<div class="demo">' + boardHTML(demo) + '</div>' +
       '<p class="small">Contoh: Nutrien & Logam punya Sumber di pesisir. Jalur Plastik sedang <b>aktif</b>. Minyak sedang <b>terancam</b> (berkedip). Asidifikasi sudah <b>terjadi</b> (merah).</p>' +
       '<h3>Tiap giliran, 3 langkah</h3>' +
-      '<div class="st"><i>1</i><p><b>Krisis (otomatis).</b> Bot Krisis membuka ' + rate[0] + '–' + Math.max.apply(null, rate) + ' kartu (makin banyak tiap ronde). <b>Sumber</b> ditaruh di pesisir. <b>Jalur</b> menyebarkan Sumber yang warnanya sama; kalau belum ada Sumbernya, Jalur menyala <b>aktif</b> sampai akhir ronde.</p></div>' +
+      '<div class="st"><i>1</i><p><b>Krisis (otomatis).</b> <b>Bot Krisis</b> (monster minyak di bagian bawah layar) membuka ' + rate[0] + '–' + Math.max.apply(null, rate) + ' kartu, makin banyak tiap ronde. Kartunya muncul besar satu per satu. <b>Sumber</b> ditaruh di pesisir. <b>Jalur</b> menyebarkan Sumber yang warnanya sama; kalau belum ada Sumbernya, Jalur menyala <b>aktif</b> sampai akhir ronde.</p></div>' +
       '<div class="st"><i>2</i><p><b>Cegat.</b> Sumber + Jalur sewarna = <b>ancaman</b>. Yang boleh mencegat: pemain yang sedang giliran, atau <b>spesialis</b> polutan itu (lihat peranmu). Pakai Mitigasi sewarna atau Konvensi: ancaman batal (+' + r.pjCegat + ' PJ). Kalau tidak dicegat: Indeks −' + r.damage + ' dan Dampak aktif. Popup hanya muncul kalau <b>kamu</b> bisa mencegat.</p></div>' +
       '<div class="st"><i>3</i><p><b>Aksimu (boleh).</b> Pakai 1 Mitigasi: <b>Restorasi</b> Dampak aktif (Indeks +' + r.restore + ') atau <b>Pencegahan</b> Sumber di pesisir sebelum menyebar. Lalu tekan <b>Selesai</b>; kartumu diisi ulang.</p></div>' +
       '<div class="goal"><b>Akhir ronde:</b> tiap Dampak aktif −' + r.persist + ', tiap Sumber di pesisir −' + r.persistSrc + ', Jalur aktif dibuang. <b>Akhir permainan:</b> Indeks ≥' + r.star3 + ' = ★★★, ≥' + r.star2 + ' = ★★, di atas 0 = ★.</div>' +
