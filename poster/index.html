@@ -69,6 +69,7 @@ td.d { font-weight: 800; color: #8a1d16; }
 .bar { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font: 700 15px "Alegreya", serif; }
 .bar a { color: #fff; background: #22468c; border: 2px solid #f4f1e8; border-radius: 999px; padding: 8px 16px; text-decoration: none; }
 @media print { .bar { display: none; } html { background: none; } body { padding: 0; gap: 0; } .page { box-shadow: none; break-after: page; } }
+.combo .role { font-size: .86em; opacity: .75; }
 </style>
 </head>
 <body>
@@ -92,7 +93,7 @@ td.d { font-weight: 800; color: #8a1d16; }
   <div class="rule"></div>
   <div class="art"><img src="art.jpg" alt="Monster raksasa dari jaring hantu, sachet, dan minyak bangkit dari laut senja, dihadang nelayan yang membentangkan oil boom kuning dari perahu"><span class="sig">Kelompok 8</span></div>
   <div class="rule"></div>
-  <div class="tag white">Permainan Kartu Jalur Polutan Laut</div>
+  <div class="tag white">Permainan Kartu Kooperatif Jalur Polutan Laut</div>
   <div class="rule"></div>
   <div class="foot white"><span>3–5 pemain · 15–25 menit · usia 15+</span><span>Oseanografi Lingkungan · FITB ITB</span></div>
 </section>
@@ -100,59 +101,59 @@ td.d { font-weight: 800; color: #8a1d16; }
 <!-- ================= HALAMAN 2: ATURAN ================= -->
 <section class="page">
   <div class="rule"></div>
-  <div class="head white"><h2>Aturan Main</h2><p>Satu laut untuk semua pemain. Kalian menjaganya bersama, tetapi hanya satu yang paling berjasa.</p></div>
+  <div class="head white"><h2>Aturan Main</h2><p>Kalian satu tim Penjaga Laut. Bot Krisis membuka pencemaran; kalian mencegatnya bersama.</p></div>
   <div class="rule"></div>
   <div class="sheet">
     <div>
       <h3>Tujuan</h3>
-      <p>Indeks Kesehatan Laut dimulai dari <span class="big">70</span> (skala 0–100). Jika menyentuh <b>0</b>, laut kolaps dan <b>semua pemain kalah</b>. Jika laut bertahan sampai ronde terakhir, pemain dengan <b>Poin Mitigasi</b> terbanyak menang. Jika seri, menang yang paling sedikit memicu Dampak.</p>
+      <p>Indeks Kesehatan Laut dimulai dari <span class="big">60</span> (skala 0–100). Jika menyentuh <b>0</b>, laut kolaps dan <b>seluruh tim kalah</b>. Jika laut bertahan sampai ronde terakhir, <b>seluruh tim menang</b>: Indeks 45+ = ★★★, 25–44 = ★★, di bawahnya ★.</p>
       <h3>Isi kotak</h3>
-      <p>32 kartu: <b>10 Sumber</b>, <b>10 Jalur</b>, <b>7 Mitigasi</b> (2 di antaranya <i>Konvensi Internasional</i> yang berlaku untuk semua polutan), dan <b>5 Dampak</b>. Ditambah papan Indeks, 6 token, dan buku saku ini.</p>
+      <p>47 kartu. <b>Dek Krisis</b>: 10 Sumber + 10 Jalur. <b>Dek Penjaga</b>: 15 Mitigasi (3 per polutan) + 2 <i>Konvensi Internasional</i> untuk semua polutan. Lalu <b>5 Dampak</b> dan <b>5 Peran</b>, papan Indeks, 6 token.</p>
       <h3>Persiapan</h3>
       <ol>
-        <li>Jajarkan 5 kartu Dampak terbuka di samping papan.</li>
-        <li>Kocok 27 kartu lainnya menjadi dek.</li>
-        <li>Bagikan <b>4 kartu</b> (3 pemain) atau <b>3 kartu</b> (4–5 pemain).</li>
-        <li>Penanda Indeks di 70. Mainkan <b>6 ronde</b> (3 pemain) atau <b>5 ronde</b> (4–5 pemain).</li>
+        <li>Jajarkan 5 Dampak; bagikan 1 <b>Peran</b> per pemain.</li>
+        <li>Kocok Dek Krisis; taruh 1 Sumber acak di Zona Pesisir sebagai krisis awal.</li>
+        <li>Kocok Dek Penjaga; bagikan <b>3 kartu</b> (3–4 pemain) atau <b>2 kartu</b> (5 pemain).</li>
+        <li>Indeks di 60. Main <b>6 ronde</b> (3–4 pemain) atau <b>4</b> (5 pemain).</li>
       </ol>
       <h3>Main daring</h3>
       <div class="end">
-      <p>Pindai kode ini untuk bermain bersama 3–5 orang lewat ponsel masing-masing, atau latihan melawan bot. Alamat: <span class="url">bhanuberuang-cmyk.github.io/source-to-sink</span></p>
+      <p>Pindai kode ini untuk bermain bersama 3–5 orang lewat ponsel masing-masing, atau latihan dengan bot rekan setim. Alamat: <span class="url">bhanuberuang-cmyk.github.io/source-to-sink</span></p>
       <img src="qr.svg" alt="Kode QR menuju game Source-to-Sink daring">
       </div>
-      <p class="ref">Setiap kombo mewakili proses oseanografi nyata: Malone &amp; Newton (2020), Ali et al. (2019), Dong et al. (2022), Andrady (2011), Doney et al. (2007).</p>
+      <p class="ref">Setiap ancaman mewakili proses oseanografi nyata: Malone &amp; Newton (2020), Ali et al. (2019), Dong et al. (2022), Andrady (2011), Doney et al. (2007).</p>
     </div>
     <div>
       <h3>Giliranmu</h3>
       <div class="steps">
-        <div class="step"><i>1</i><div><b>Emisi</b> (wajib). Taruh 1 kartu <b>Sumber</b> di Zona Pesisir, atau pasang 1 kartu <b>Jalur</b> pada Sumber yang jenis polutannya sama, milik siapa pun. Punya Jalur yang cocok? Jalur itu wajib dipasang.</div></div>
-        <div class="step"><i>2</i><div><b>Kombo</b>. Sumber dan Jalur sejenis mengancam laut. Pemain lain boleh <b>menyanggah</b> dengan Mitigasi sejenis atau Konvensi Internasional: dampak batal, penyanggah +3 poin. Tidak ada yang menyanggah? Indeks −15 dan kartu Dampak menjadi aktif.</div></div>
-        <div class="step"><i>3</i><div><b>Mitigasi</b> (boleh, 1 kartu). <b>Restorasi</b> Dampak Aktif yang sejenis: Indeks +20, +2 poin. Atau <b>pencegahan</b> Sumber di pesisir: Sumber dibuang, +1 poin. Dampak atau Sumber yang baru kamu buat sendiri giliran ini tidak boleh kamu tangani.</div></div>
-        <div class="step"><i>4</i><div><b>Isi tangan</b> sampai 4 kartu (3 pemain) atau 3 kartu (4–5 pemain). Dek habis? Kocok tumpukan buangan.</div></div>
+        <div class="step"><i>1</i><div><b>Krisis</b>. Bot Krisis membuka kartu: 1 di ronde 1, 2 di ronde 2–3, 3 mulai ronde 4. <b>Sumber</b> ke pesisir. <b>Jalur</b> menyebarkan Sumber sejenis; tanpa Sumber, Jalur <b>aktif</b> sampai akhir ronde.</div></div>
+        <div class="step"><i>2</i><div><b>Cegat</b>. Sumber + Jalur sejenis = <b>ancaman</b>. Yang sedang giliran, atau <b>spesialis</b> polutan itu, boleh mencegat dengan Mitigasi sejenis atau Konvensi: batal, +3 PJ. Tidak dicegat? Indeks −15, Dampak aktif.</div></div>
+        <div class="step"><i>3</i><div><b>Aksi</b> (boleh, 1 kartu). <b>Restorasi</b> Dampak aktif sejenis: Indeks +15, +2 PJ. Atau <b>pencegahan</b> Sumber di pesisir sebelum menyebar: +1 PJ.</div></div>
+        <div class="step"><i>4</i><div><b>Isi tangan</b> sampai 3 kartu (3–4 pemain) atau 2 kartu (5 pemain). Dek habis? Kocok buangannya.</div></div>
       </div>
       <h3>Akhir ronde</h3>
-      <p>Polusi yang dibiarkan terus merusak: setiap <b>Dampak Aktif</b> mengurangi Indeks 5, setiap <b>Sumber</b> yang masih di pesisir mengurangi 3. Logam berat dan mikroplastik tidak hilang dengan sendirinya.</p>
+      <p>Setiap <b>Dampak aktif</b> mengurangi Indeks 5, setiap <b>Sumber</b> di pesisir mengurangi 3, lalu Jalur aktif dibuang. Diskusikan siapa memegang kartu apa: ini permainan tim.</p>
       <h3>Angka penting</h3>
       <div class="num">
-        <span>Kombo tidak disanggah</span><span class="neg">Indeks −15</span>
-        <span>Menyanggah kombo</span><span class="pos">+3 poin</span>
-        <span>Restorasi Dampak Aktif</span><span class="pos">Indeks +20 · +2 poin</span>
-        <span>Pencegahan Sumber</span><span class="pos">+1 poin</span>
-        <span>Akhir ronde, tiap Dampak Aktif</span><span class="neg">Indeks −5</span>
+        <span>Ancaman tidak dicegat</span><span class="neg">Indeks −15</span>
+        <span>Mencegat ancaman</span><span class="pos">+3 PJ</span>
+        <span>Restorasi Dampak aktif</span><span class="pos">Indeks +15 · +2 PJ</span>
+        <span>Pencegahan Sumber</span><span class="pos">+1 PJ</span>
+        <span>Akhir ronde, tiap Dampak aktif</span><span class="neg">Indeks −5</span>
         <span>Akhir ronde, tiap Sumber di pesisir</span><span class="neg">Indeks −3</span>
       </div>
     </div>
     <div class="combo">
-      <h3>Lima jalur polutan</h3>
+      <h3>Lima jalur polutan dan penjaganya</h3>
       <table>
-        <colgroup><col style="width:15%"><col style="width:27%"><col style="width:19%"><col style="width:21%"><col style="width:18%"></colgroup>
-        <thead><tr><th>Polutan</th><th>Kartu Sumber</th><th>+ Jalur</th><th>= Dampak</th><th>Mitigasi</th></tr></thead>
+        <colgroup><col style="width:14%"><col style="width:24%"><col style="width:17%"><col style="width:21%"><col style="width:24%"></colgroup>
+        <thead><tr><th>Polutan</th><th>Kartu Sumber</th><th>+ Jalur</th><th>= Dampak</th><th>Mitigasi · Spesialis</th></tr></thead>
         <tbody>
-          <tr><td><span class="chip" style="background:#009E73"></span>Nutrien</td><td>Limbah Pertanian, Limbah Domestik</td><td>Limpasan Sungai</td><td class="d">Eutrofikasi &amp; Zona Mati</td><td>Lahan Basah Buatan</td></tr>
-          <tr><td><span class="chip" style="background:#B8478F"></span>Logam berat</td><td>Limbah Elektroplating, Tailing Tambang</td><td>Sedimentasi Estuari</td><td class="d">Biomagnifikasi Logam Berat</td><td>IPAL Industri</td></tr>
-          <tr><td><span class="chip" style="background:#3A3A3A"></span>Minyak</td><td>Kebocoran Tanker, Tumpahan Bunkering</td><td>Adveksi Arus &amp; Angin</td><td class="d">Lapisan Minyak (Oil Slick)</td><td>Oil Boom &amp; Skimmer</td></tr>
-          <tr><td><span class="chip" style="background:#2B8FD6"></span>Plastik</td><td>Sampah Domestik, Jaring Hantu</td><td>Konvergensi &amp; Gyre</td><td class="d">Mikroplastik di Gyre</td><td>Penghalang Sampah Sungai</td></tr>
-          <tr><td><span class="chip" style="background:#E08A00"></span>Gas asam</td><td>Emisi Pabrik, Emisi Kapal</td><td>Deposisi Basah/Kering</td><td class="d">Asidifikasi Laut</td><td>Scrubber Emisi</td></tr>
+          <tr><td><span class="chip" style="background:#009E73"></span>Nutrien</td><td>Limbah Pertanian, Limbah Domestik</td><td>Limpasan Sungai</td><td class="d">Eutrofikasi &amp; Zona Mati</td><td>Lahan Basah Buatan<br><i class="role">Penyuluh Pertanian</i></td></tr>
+          <tr><td><span class="chip" style="background:#B8478F"></span>Logam berat</td><td>Limbah Elektroplating, Tailing Tambang</td><td>Sedimentasi Estuari</td><td class="d">Biomagnifikasi Logam Berat</td><td>IPAL Industri<br><i class="role">Insinyur Lingkungan</i></td></tr>
+          <tr><td><span class="chip" style="background:#3A3A3A"></span>Minyak</td><td>Kebocoran Tanker, Tumpahan Bunkering</td><td>Adveksi Arus &amp; Angin</td><td class="d">Lapisan Minyak (Oil Slick)</td><td>Oil Boom &amp; Skimmer<br><i class="role">Nelayan Siaga</i></td></tr>
+          <tr><td><span class="chip" style="background:#2B8FD6"></span>Plastik</td><td>Sampah Domestik, Jaring Hantu</td><td>Konvergensi &amp; Gyre</td><td class="d">Mikroplastik di Gyre</td><td>Penghalang Sampah Sungai<br><i class="role">Komunitas Pesisir</i></td></tr>
+          <tr><td><span class="chip" style="background:#E08A00"></span>Gas asam</td><td>Emisi Pabrik, Emisi Kapal</td><td>Deposisi Basah/Kering</td><td class="d">Asidifikasi Laut</td><td>Scrubber Emisi<br><i class="role">Pengawas Emisi</i></td></tr>
         </tbody>
       </table>
     </div>

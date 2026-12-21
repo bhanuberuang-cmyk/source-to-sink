@@ -1,6 +1,7 @@
 # Source-to-Sink: game kartu polutan laut (web, 3–5 pemain)
 
-Game kartu edukatif online tentang jalur masuk dan penyebaran polutan laut.
+Game kartu edukatif **kooperatif** online tentang jalur masuk dan penyebaran polutan laut:
+3–5 pemain menjadi satu tim Penjaga Laut melawan Bot Krisis yang membuka kartu pencemaran.
 Kelompok 8, Oseanografi Lingkungan (T1), FITB ITB.
 
 - **Main:** buka `index.html` (lewat GitHub Pages), isi nama, lalu **Buat Room** dan bagikan kodenya. Bisa juga **Latihan vs Bot**.
@@ -14,8 +15,8 @@ Host jangan me-refresh halaman selama permainan berlangsung.
 ## Struktur
 | File | Isi |
 |---|---|
-| `engine.js` | Mesin aturan murni: 32 kartu, fase, skor, bot. Semua angka aturan ada di `RULES`. |
-| `net.js` | Host/klien lewat MQTT, timer giliran (90 dtk) dan sanggah (12 dtk). |
+| `engine.js` | Mesin aturan murni: 47 kartu (Dek Krisis, Dek Penjaga, Dampak, Peran), fase krisis/cegat/aksi, bot. Semua angka aturan ada di `RULES`. |
+| `net.js` | Host/klien lewat MQTT, Bot Krisis, timer giliran (90 dtk) dan cegat (15 dtk). |
 | `ui.js`, `style.css`, `index.html` | Tampilan untuk HP. |
 | `rulebook.html` | Panduan lengkap (tabel kartu dibuat otomatis dari `engine.js`). |
 | `vendor/mqtt.min.js` | Pustaka MQTT.js 5.18.0. |
